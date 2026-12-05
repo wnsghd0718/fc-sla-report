@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SLA가 무너지는 조건 | 쿠팡 FC 인력계획 분석</title>
+<meta name="description" content="물류센터 5곳, 546일 운영 기록에서 정시 출고율(SLA)이 떨어지는 날의 공통 조건을 찾고 인력계획 기준으로 바꾼 데이터 분석 보고서.">
+<meta property="og:title" content="SLA가 무너지는 조건: 부하율 1.2를 넘는 순간">
+<meta property="og:description" content="쿠팡 PBL 문제 1, FC 인력계획 SLA 붕괴 조건 분석 보고서 (한림대학교 경영학과 20212954)">
+<meta property="og:image" content="assets/og.jpg">
+<meta property="og:type" content="article">
+<meta name="theme-color" content="#0f1b30">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230f1b30'/%3E%3Crect x='6' y='14' width='5' height='12' fill='%234a7cc0'/%3E%3Crect x='13.5' y='10' width='5' height='16' fill='%23e8964a'/%3E%3Crect x='21' y='6' width='5' height='20' fill='%23d9483b'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;600;700&family=IBM+Plex+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#summary">본문으로 건너뛰기</a>
+
+<header class="topbar" id="topbar">
+  <a class="brand" href="#top" aria-label="맨 위로">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="12" width="5" height="10"/><rect x="9.5" y="8" width="5" height="14"/><rect x="17" y="3" width="5" height="19"/></svg>
+    <span>FC SLA 분석</span>
+  </a>
+  <nav class="toc" aria-label="목차">
+    <a href="#summary">요약</a>
+    <a href="#period">기간유형</a>
+    <a href="#load">부하율</a>
+    <a href="#factors">날씨·요일·센터</a>
+    <a href="#tree">붕괴 규칙</a>
+    <a href="#action">제언</a>
+    <a href="#method">방법·한계</a>
+    <a href="#ai">AI 활용</a>
+    <a href="#report">보고서 원문</a>
+  </nav>
+  <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="mobileNav">목차</button>
+  <div class="progress" aria-hidden="true"><span id="progress"></span></div>
+</header>
+<nav class="mobile-nav" id="mobileNav" hidden aria-label="모바일 목차"></nav>
+
+<main>
+<!-- HERO -->
+<section class="hero" id="top">
+  <div class="hero-grid" aria-hidden="true"></div>
+  <div class="hero-inner">
+    <a class="hero-cover" href="#report"><img src="assets/cover.jpg" alt="보고서 표지: SLA가 무너지는 조건, 부하율 1.2를 넘는 순간" width="190" height="269"><span>보고서 원문 13쪽 보기</span></a>
+    <p class="hero-kicker">쿠팡 PBL 문제 1 &nbsp;/&nbsp; FC 인력계획 분석 과제 1</p>
+    <h1 class="hero-title">
+      <span>SLA가 무너지는 조건,</span>
+      <span>부하율 <b class="num">1.2</b>를 넘는 순간</span>
+    </h1>
+    <p class="hero-lede">물류센터 5곳, 546일의 운영 기록 2,730행. 정시 출고율이 떨어진 날들을 한 줄로 세우면, 같은 자리에서 색이 바뀝니다.</p>
+
+    <figure class="strip" id="strip">
+      <div class="strip-head">
+        <span class="strip-title">2,730일을 부하율 순서로 세운 그림</span>
+        <ul class="legend">
+          <li><i class="sw ok"></i>SLA 99% 이상</li>
+          <li><i class="sw miss"></i>95~99% 목표 미달</li>
+          <li><i class="sw bad"></i>95% 미만 심각 붕괴</li>
+        </ul>
+      </div>
+      <div class="strip-canvas">
+        <svg id="stripSvg" role="img" aria-label="부하율 구간별 운영일 2,730개를 SLA 상태로 색칠한 그림. 부하율 1.2 이하 2,378일 중 99% 미달은 9.3%, 1.2 초과 352일 중 99% 미달은 73.6%."></svg>
+        <div class="strip-tip" id="stripTip" role="status" aria-live="polite"></div>
+      </div>
+      <figcaption>한 칸이 센터 하나의 하루입니다. 구간별 일수와 미달 비율(보고서 4.2절 표)로 칸을 채웠고, 칸 위에 마우스를 올리면 구간별 값이 보입니다.</figcaption>
+    </figure>
+
+    <dl class="hero-meta">
+      <div><dt>작성</dt><dd>한림대학교 경영학과 20212954</dd></div>
+      <div><dt>과목</dt><dd>AI 스마트워크</dd></div>
+      <div><dt>도구</dt><dd>Python, Colab, Antigravity, Claude, Gemini</dd></div>
+      <div><dt>데이터</dt><dd>PBL 문제집 제공 가상 데이터 (실제 쿠팡 실적 아님)</dd></div>
+    </dl>
+  </div>
+</section>
+
+<!-- SUMMARY -->
+<section class="sec" id="summary">
+  <div class="wrap">
+    <header class="sec-head">
+      <span class="chap">요약</span>
+      <h2>약속 시간 안에 내보내지 못한 날에는 공통점이 있었습니다</h2>
+    </header>
+    <div class="summary-grid">
+      <p class="summary-text">5개 풀필먼트센터(FC)의 546일 운영 기록을 분석한 결과, SLA를 떨어뜨리는 핵심 분기점은 <strong>부하율 1.2 초과</strong>였습니다. 부하율이 오르는 주된 배경은 프로모션·명절 기간에 <strong>물량은 크게 늘지만 계획 인원은 덜 늘어나는 격차</strong>이고, 여기에 폭염·한파·눈으로 인한 결근과 숙련도 차이가 SLA 하락 폭을 키웁니다. 그래서 인력계획은 부하율 1.2 이하 관리를 기본으로 삼고, 예상 결근율만큼 인원을 더하고 숙련 인력을 병목 공정에 배치하는 방향을 제안합니다.</p>
+      <ol class="facts">
+        <li>
+          <span class="fact-num">90.53<small>%</small></span>
+          <span class="fact-txt">부하율 1.2 초과 352일의 평균 SLA. 이하 구간은 99.58%</span>
+        </li>
+        <li>
+          <span class="fact-num">1.42<small>배</small> <em>vs</em> 1.16<small>배</small></span>
+          <span class="fact-txt">프로모션 기간 물량 증가와 계획 인원 증가의 차이</span>
+        </li>
+        <li>
+          <span class="fact-num">97.6<small>%</small></span>
+          <span class="fact-txt">부하율 1.292 초과이면서 평균 근속 14개월 이하인 날의 99% 미달 비율</span>
+        </li>
+      </ol>
+    </div>
+    <div class="levels">
+      <p class="levels-title">이 보고서에서 쓰는 SLA 기준</p>
+      <div class="levels-bar">
+        <div class="lv bad"><b>심각 붕괴</b><span>SLA &lt; 95%</span><small>출고 지연 심화</small></div>
+        <div class="lv miss"><b>목표 미달</b><span>95% ≤ SLA &lt; 99%</span><small>단기 보완 대응 가능</small></div>
+        <div class="lv ok"><b>정상</b><span>SLA ≥ 99%</span><small>목표 달성</small></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PERIOD -->
+<section class="sec alt" id="period">
+  <div class="wrap">
+    <header class="sec-head">
+      <span class="chap">4.1</span>
+      <h2>물량은 1.42배, 인원은 1.16배</h2>
+      <p class="sec-lede">평상시를 1로 놓고 기간유형별로 물량과 계획 인원이 얼마나 늘었는지 비교했습니다. 두 막대 사이의 빈칸이 부하율을 끌어올립니다.</p>
+    </header>
+    <div class="gap-chart" id="gapChart" role="img" aria-label="기간유형별 물량 증가 배율과 계획 인원 증가 배율 비교"></div>
+    <div class="table-scroll">
+      <table class="data">
+        <caption>기간유형별 운영 지표</caption>
+        <thead><tr><th scope="col">기간유형</th><th scope="col">일수</th><th scope="col">평균 물량</th><th scope="col">결근율</th><th scope="col">부하율</th><th scope="col">평균 백로그</th><th scope="col">평균 SLA</th><th scope="col">99% 미달</th><th scope="col">95% 미달</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">평상시</th><td>2,360</td><td>56,209</td><td>6.4%</td><td>1.03</td><td>112</td><td>99.57%</td><td>9.4%</td><td>0.6%</td></tr>
+          <tr><th scope="row">명절</th><td>75</td><td>74,440</td><td>6.5%</td><td>1.30</td><td>2,523</td><td>94.78%</td><td>52.0%</td><td>37.3%</td></tr>
+          <tr><th scope="row">프로모션</th><td>270</td><td>79,596</td><td>8.6%</td><td>1.30</td><td>5,264</td><td>91.06%</td><td>72.2%</td><td>60.0%</td></tr>
+          <tr class="hot"><th scope="row">프로모션+명절</th><td>25</td><td>105,972</td><td>9.0%</td><td>1.61</td><td>26,872</td><td>80.00%</td><td>100.0%</td><td>100.0%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="notes">
+      <li>프로모션 기간은 부하율이 1.30까지 올라가고 99% 미달 비율이 72.2%입니다.</li>
+      <li>명절은 물량 1.32배에 계획 인원 1.05배로, 증원 폭이 가장 작습니다.</li>
+      <li>프로모션과 명절이 겹친 25일은 평균 백로그 26,872건, 모든 날이 심각 붕괴였습니다.</li>
+    </ul>
+    <div class="fig-pair">
+      <button class="fig" data-fig="2"><img src="assets/fig/fig02.png" alt="그림 2. 기간유형별 물량과 계획인원 증가" loading="lazy"><span>그림 2. 기간유형별 물량 vs 계획 인원</span></button>
+      <button class="fig" data-fig="3"><img src="assets/fig/fig03.png" alt="그림 3. 기간유형별 SLA 분포" loading="lazy"><span>그림 3. 기간유형별 SLA 분포</span></button>
+    </div>
+  </div>
+</section>
+
+<!-- LOAD -->
+<section class="sec" id="load">
+  <div class="wrap">
+    <header class="sec-head">
+      <span class="chap">4.2</span>
+      <h2>SLA가 꺾이는 자리, 부하율 1.2</h2>
+      <p class="sec-lede">부하율은 그날 물량을 실제 출근 인원이 기준 속도(시간당 38건, 8시간)로 처리할 수 있는 양으로 나눈 값입니다. 1을 넘으면 처리 능력보다 물량이 많다는 뜻입니다.</p>
+    </header>
+
+    <div class="load-lab">
+      <div class="load-chart" id="loadChart" role="img" aria-label="부하율 구간별 평균 SLA와 99% 미달 비율"></div>
+      <div class="load-panel">
+        <label for="loadRange" class="lr-label">부하율을 움직여 보세요</label>
+        <div class="lr-value"><span id="lrVal" class="num">1.15</span></div>
+        <input type="range" id="loadRange" min="0.90" max="1.80" step="0.01" value="1.15" aria-describedby="lrOut">
+        <div class="lr-scale" aria-hidden="true"><span>0.9</span><span class="mark">1.2</span><span>1.8</span></div>
+        <dl class="lr-out" id="lrOut" aria-live="polite">
+          <div><dt>해당 구간</dt><dd id="lrBin">1.1~1.2</dd></div>
+          <div><dt>일수</dt><dd id="lrN">297일</dd></div>
+          <div><dt>평균 SLA</dt><dd id="lrSla">99.25%</dd></div>
+          <div><dt>99% 미달</dt><dd id="lrF99">14.1%</dd></div>
+          <div><dt>95% 미달</dt><dd id="lrF95">3.4%</dd></div>
+        </dl>
+        <p class="lr-note" id="lrNote">아직 통제선 안쪽입니다.</p>
+      </div>
+    </div>
+
+    <div class="compare">
+      <div class="cmp ok"><span class="cmp-k">부하율 1.2 이하</span><span class="cmp-v num">99.58%</span><span class="cmp-s">2,378일 평균 SLA, 99% 미달 9.3%</span></div>
+      <div class="cmp-line" aria-hidden="true"></div>
+      <div class="cmp bad"><span class="cmp-k">부하율 1.2 초과</span><span class="cmp-v num">90.53%</span><span class="cmp-s">352일 평균 SLA, 99% 미달 73.6%</span></div>
+    </div>
+    <p class="callout">의사결정나무가 스스로 고른 첫 번째 분기도 <b>부하율 &gt; 1.203</b>이었습니다. 두 방법이 같은 자리를 가리켜, 1.2를 1차 운영 통제선으로 볼 수 있습니다.</p>
+    <div class="fig-pair single">
+      <button class="fig" data-fig="6"><img src="assets/fig/fig06.png" alt="그림 6. 부하율과 SLA 산점도" loading="lazy"><span>그림 6. 부하율 vs SLA 산점도 (2,730일)</span></button>
+    </div>
+  </div>
+</section>
+
+<!-- FACTORS -->
+<section class="sec alt" id="factors">
+  <div class="wrap">
+    <header class="sec-head">
+      <span class="chap">4.3~4.7</span>
+      <h2>날씨, 요일, 인력 구성, 센터</h2>
+      <p class="sec-lede">부하율 다음으로 SLA를 흔드는 요인들입니다. 탭을 눌러 하나씩 보세요.</p>
+    </header>
+    <div class="tabs" role="tablist" aria-label="요인 선택">
+      <button role="tab" id="t-weather" aria-controls="p-weather" aria-selected="true">날씨</button>
+      <button role="tab" id="t-day" aria-controls="p-day" aria-selected="false" tabindex="-1">요일</button>
+      <button role="tab" id="t-temp" aria-controls="p-temp" aria-selected="false" tabindex="-1">단기 근로자</button>
+      <button role="tab" id="t-center" aria-controls="p-center" aria-selected="false" tabindex="-1">센터</button>
+      <button role="tab" id="t-heat" aria-controls="p-heat" aria-selected="false" tabindex="-1">복합 조건</button>
+    </div>
+
+    <div class="tabpanel" role="tabpanel" id="p-weather" aria-labelledby="t-weather">
+      <div class="panel-grid">
+        <div>
+          <h3>폭염·한파·눈은 결근을 3%p 넘게 늘립니다</h3>
+          <div class="bars" id="weatherBars"></div>
+          <ul class="notes">
+            <li><b>폭염</b>은 평균 SLA 96.04%, 99% 미달 33.1%로 하락 폭이 가장 큽니다.</li>
+            <li><b>한파</b>는 평균 백로그 1,466건, 95% 미달 11.1%로 그다음입니다.</li>
+            <li><b>눈</b>은 결근율이 높지만 심각 붕괴로는 잘 이어지지 않았습니다. 표본이 67일로 적습니다.</li>
+            <li><b>비</b>는 결근율(6.3%)과 SLA에 거의 영향이 없었습니다.</li>
+          </ul>
+        </div>
+        <div class="fig-stack">
+          <button class="fig" data-fig="4"><img src="assets/fig/fig04.png" alt="그림 4. 날씨별 결근율" loading="lazy"><span>그림 4. 날씨별 결근율</span></button>
+          <button class="fig" data-fig="5"><img src="assets/fig/fig05.png" alt="그림 5. 날씨별 SLA" loading="lazy"><span>그림 5. 날씨별 SLA</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="tabpanel" role="tabpanel" id="p-day" aria-labelledby="t-day" hidden>
+      <div class="panel-grid">
+        <div>
+          <h3>월요일에 물량과 결근이 함께 몰립니다</h3>
+          <div class="week" id="weekRow"></div>
+          <ul class="notes">
+            <li>월요일은 물량 1.28배, 결근율 8.5%, 평균 백로그 1,713건으로 일주일 중 가장 높고, 평균 SLA는 97.68%로 가장 낮습니다.</li>
+            <li>다만 요일 사이 SLA 차이는 최대 1.18%p로, 프로모션·명절이나 부하율 초과에 비하면 완만합니다.</li>
+          </ul>
+        </div>
+        <div class="fig-stack">
+          <button class="fig" data-fig="1"><img src="assets/fig/fig01.png" alt="그림 1. 요일별 물량과 SLA" loading="lazy"><span>그림 1. 요일별 물량 및 SLA</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="tabpanel" role="tabpanel" id="p-temp" aria-labelledby="t-temp" hidden>
+      <div class="panel-grid">
+        <div>
+          <h3>단기 근로자 비중은 보조 요인입니다</h3>
+          <div class="table-scroll">
+            <table class="data compact">
+              <caption>단기 비중 구간별 지표</caption>
+              <thead><tr><th scope="col">단기 비중</th><th scope="col">일수</th><th scope="col">평균 SLA</th><th scope="col">99% 미달</th><th scope="col">평균 UPH</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">20~32%</th><td>546</td><td>98.69%</td><td>17.2%</td><td>38.57</td></tr>
+                <tr><th scope="row">32~36%</th><td>546</td><td>98.68%</td><td>15.4%</td><td>38.36</td></tr>
+                <tr><th scope="row">36~39%</th><td>546</td><td>98.34%</td><td>17.8%</td><td>38.28</td></tr>
+                <tr><th scope="row">39~42%</th><td>547</td><td>98.18%</td><td>20.5%</td><td>37.68</td></tr>
+                <tr><th scope="row">42~58%</th><td>545</td><td>98.20%</td><td>17.1%</td><td>37.68</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <ul class="notes">
+            <li>39%를 넘으면 시간당 처리량(UPH)이 38.57에서 37.68로 낮아지고 평균 SLA도 약 0.5%p 떨어집니다.</li>
+            <li>하지만 99% 미달 비율은 15.4~20.5% 사이에서 오르내려 방향이 일정하지 않고, 의사결정나무도 이 변수를 고르지 않았습니다.</li>
+          </ul>
+        </div>
+        <div class="fig-stack">
+          <button class="fig" data-fig="7"><img src="assets/fig/fig07.png" alt="그림 7. 단기 근로자 비중별 SLA와 UPH" loading="lazy"><span>그림 7. 단기 비중별 SLA 및 UPH</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="tabpanel" role="tabpanel" id="p-center" aria-labelledby="t-center" hidden>
+      <div class="panel-grid">
+        <div>
+          <h3>센터 차이보다 전사 공통 구조의 문제입니다</h3>
+          <div class="table-scroll">
+            <table class="data compact heat" id="centerTable">
+              <caption>센터 × 기간유형 평균 SLA (%)</caption>
+              <thead><tr><th scope="col">센터</th><th scope="col">평상시</th><th scope="col">명절</th><th scope="col">프로모션</th><th scope="col">프로모션+명절</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">FC_광주</th><td>99.51</td><td>93.10</td><td>91.39</td><td>80.00</td></tr>
+                <tr><th scope="row">FC_대구</th><td>99.55</td><td>95.11</td><td>91.56</td><td>80.00</td></tr>
+                <tr><th scope="row">FC_부천</th><td>99.55</td><td>95.02</td><td>91.61</td><td>80.00</td></tr>
+                <tr><th scope="row">FC_이천</th><td>99.66</td><td>94.84</td><td>89.61</td><td>80.00</td></tr>
+                <tr><th scope="row">FC_천안</th><td>99.57</td><td>95.81</td><td>91.13</td><td>80.00</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <ul class="notes">
+            <li>평상시 SLA의 센터 간 편차는 0.15%p뿐이고, 중첩 기간에는 5곳 모두 80.00%로 같습니다.</li>
+            <li>예외로 프로모션 때 FC_이천(89.61%), 명절 때 FC_광주(93.10%)가 1~2%p 낮아 따로 점검할 만합니다.</li>
+          </ul>
+        </div>
+        <div class="fig-stack">
+          <button class="fig" data-fig="8"><img src="assets/fig/fig08.png" alt="그림 8. 센터별 기간유형 평균 SLA" loading="lazy"><span>그림 8. 센터별 기간유형 평균 SLA</span></button>
+          <button class="fig" data-fig="9"><img src="assets/fig/fig09.png" alt="그림 9. 센터별 월평균 SLA 추이" loading="lazy"><span>그림 9. 센터별 월평균 SLA 추이</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="tabpanel" role="tabpanel" id="p-heat" aria-labelledby="t-heat" hidden>
+      <div class="panel-grid">
+        <div>
+          <h3>이벤트 자체보다, 이벤트가 만든 부하율 초과가 문제입니다</h3>
+          <ul class="notes">
+            <li>표본 30일 이상 조합 가운데 <b>프로모션 × 폭염</b>의 99% 미달 비율이 83%로 가장 높습니다.</li>
+            <li>평상시라도 부하율이 1.2를 넘으면 99% 미달 비율이 50~96%로 오르고, 프로모션 기간에 1.2를 넘으면 89~100%에 이릅니다.</li>
+          </ul>
+        </div>
+        <div class="fig-stack">
+          <button class="fig" data-fig="10"><img src="assets/fig/fig10.png" alt="그림 10. 기간유형과 날씨 히트맵" loading="lazy"><span>그림 10. 기간유형 × 날씨</span></button>
+          <button class="fig" data-fig="11"><img src="assets/fig/fig11.png" alt="그림 11. 부하율 구간과 기간유형 히트맵" loading="lazy"><span>그림 11. 부하율 구간 × 기간유형</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TREE -->
+<section class="sec" id="tree">
+  <div class="wrap">
+    <header class="sec-head">
+      <span class="chap">4.8</span>
+      <h2>의사결정나무가 찾은 붕괴 규칙</h2>
+      <p class="sec-lede">SLA 99% 미달 여부를 깊이 3의 나무로 나눴습니다. 끝 마디를 누르면 그 조건의 실제 기록이 나옵니다. 나무가 보여 주는 것은 데이터 안의 연관성이고, 인과관계는 아닙니다.</p>
+    </header>
+    <div class="tree-wrap">
+      <div class="tree" id="treeView"></div>
+      <aside class="leaf-card" id="leafCard" aria-live="polite"></aside>
+    </div>
+    <div class="importance">
+      <p class="imp-title">변수 중요도</p>
+      <div class="imp-rows" id="impRows"></div>
+    </div>
+    <div class="top5">
+      <h3>SLA 붕괴 조건 상위 5개</h3>
+      <ol class="rank" id="rankList"></ol>
+      <p class="small">같은 부하율 구간에서도 평균 근속이 짧으면 99% 미달 비율이 21.1%p(조건 1과 2)~27.7%p(조건 3과 5) 높았습니다. 숙련 인력이 과부하를 완충한다는 뜻입니다.</p>
+    </div>
+    <div class="fig-pair single">
+      <button class="fig" data-fig="12"><img src="assets/fig/fig12.png" alt="그림 12. 의사결정나무 원본" loading="lazy"><span>그림 12. 의사결정나무 원본 출력</span></button>
+    </div>
+  </div>
+</section>
+
+<!-- ACTION -->
+<section class="sec dark" id="action">
+  <div class="wrap">
+    <header class="sec-head">
+      <span class="chap">5</span>
+      <h2>인력계획에 옮길 네 가지 기준</h2>
+    </header>
+    <div class="actions">
+      <article class="act">
+        <h3>부하율 상한제</h3>
+        <p class="act-rule">부하율 1.20 이하가 되도록 계획 인원의 하한선을 정합니다.</p>
+        <p class="formula">필요 인원 = 예측 물량 ÷ (1.20 × 38 × 8)</p>
+        <p class="act-why">1.2를 넘는 구간의 99% 미달 73.6%를 미리 막습니다.</p>
+      </article>
+      <article class="act">
+        <h3>결근 버퍼와 경보</h3>
+        <p class="act-rule">폭염·한파·눈 예보일과 월요일은 예상 결근율만큼 인원을 더하고, 결근율이 10.7%를 넘으면 예비 인력과 잔업을 투입합니다.</p>
+        <p class="formula">계획 인원 = 필요 인원 ÷ (1 − 예상 결근율)</p>
+        <p class="act-why">결근율 10.7% 초과 시 99% 미달 35.0%, 프로모션 × 폭염 83%.</p>
+      </article>
+      <article class="act">
+        <h3>숙련 인력 차등 배치</h3>
+        <p class="act-rule">부하가 큰 날에는 근속 14개월 이상 인력을 출고 병목 공정에 먼저 둡니다. 단기 비중이 39%를 넘으면 숙련 인력과 조를 짭니다.</p>
+        <p class="act-why">같은 부하 구간에서 미달 비율이 21.1~27.7%p 차이 납니다.</p>
+      </article>
+      <article class="act">
+        <h3>피크 탄력 운영</h3>
+        <p class="act-rule">월요일과 프로모션·명절 주간에 맞춰 주초 시프트 비중을 늘리고 유연 인력 풀을 미리 확보합니다.</p>
+        <p class="act-why">월요일 물량 1.28배, 요일 중 SLA 최저.</p>
+      </article>
+    </div>
+
+    <div class="calc" id="calc">
+      <div class="calc-head">
+        <h3>필요 인원 계산기</h3>
+        <p>제언 ①②의 공식을 그대로 옮겼습니다. 값을 바꾸면 바로 다시 계산됩니다.</p>
+      </div>
+      <form class="calc-form" onsubmit="return false">
+        <label>예측 물량 (건)
+          <input type="number" id="cD" value="79596" min="1000" step="100" inputmode="numeric">
+        </label>
+        <label>날씨·요일 조건
+          <select id="cA">
+            <option value="0.062">맑음·흐림 (결근율 6.2%)</option>
+            <option value="0.063">비 (6.3%)</option>
+            <option value="0.085">월요일 (8.5%)</option>
+            <option value="0.092">눈 (9.2%)</option>
+            <option value="0.093">한파 (9.3%)</option>
+            <option value="0.094" selected>폭염 (9.4%)</option>
+          </select>
+        </label>
+        <label>현재 계획 인원 (명, 선택)
+          <input type="number" id="cP" value="230" min="1" step="1" inputmode="numeric">
+        </label>
+      </form>
+      <div class="calc-out">
+        <div><span>필요 인원</span><b class="num" id="oReq">–</b><small>부하율 1.20 기준</small></div>
+        <div><span>결근 반영 계획 인원</span><b class="num" id="oPlan">–</b><small>예상 결근율 반영</small></div>
+        <div><span>현재 계획의 예상 부하율</span><b class="num" id="oLoad">–</b><small id="oLoadNote">–</small></div>
+      </div>
+      <p class="calc-foot">예상 부하율 옆의 값은 과거 같은 구간의 기록이며 예측이 아닙니다. 기본값은 프로모션 기간 평균 물량(79,596건)입니다.</p>
+    </div>
+  </div>
+</section>
+
+<!-- METHOD -->
+<section class="sec" id="method">
+  <div class="wrap">
+    <header class="sec-head">
+      <span class="chap">2~3, 5.4</span>
+      <h2>어떤 데이터로, 어떻게, 어디까지</h2>
+    </header>
+    <div class="method-grid">
+      <div class="m-block">
+        <h3>데이터</h3>
+        <dl class="kv">
+          <div><dt>파일</dt><dd>P1_fc_workforce_daily.csv</dd></div>
+          <div><dt>규모</dt><dd>2,730행 × 32열 (5개 FC × 546일)</dd></div>
+          <div><dt>기간</dt><dd>2025-01-01 ~ 2026-06-30</dd></div>
+          <div><dt>센터</dt><dd>이천, 천안, 대구, 부천, 광주</dd></div>
+          <div><dt>결측치</dt><dd>0건</dd></div>
+        </dl>
+        <h4>직접 만든 파생변수</h4>
+        <dl class="kv small">
+          <div><dt>부하율</dt><dd>주문량 ÷ (실제 출근 인원 × 38 × 8)</dd></div>
+          <div><dt>물량 증가 배율</dt><dd>당일 물량 ÷ 같은 센터 평상시 평균</dd></div>
+          <div><dt>계획 인원 증가 배율</dt><dd>당일 계획 인원 ÷ 같은 센터 평상시 평균</dd></div>
+          <div><dt>계획 격차</dt><dd>물량 증가 배율 − 계획 인원 증가 배율</dd></div>
+          <div><dt>결근율</dt><dd>결근 인원 ÷ 계획 인원</dd></div>
+          <div><dt>단기 비중</dt><dd>단기 근로자 ÷ 실제 출근 인원</dd></div>
+        </dl>
+      </div>
+      <div class="m-block">
+        <h3>분석 순서</h3>
+        <ol class="steps">
+          <li><b>요인별 집계</b><span>요일, 기간유형, 날씨, 부하율, 단기 비중별 지표와 미달률 (그림 1~7)</span></li>
+          <li><b>센터 비교</b><span>센터 × 기간유형 SLA, 월별 추이 (그림 8~9)</span></li>
+          <li><b>교차 히트맵</b><span>기간유형 × 날씨, 부하율 × 기간유형 (그림 10~11)</span></li>
+          <li><b>의사결정나무</b><span>깊이 3, 끝 마디 최소 30일, 클래스 균형 (그림 12)</span></li>
+          <li><b>조건 정리</b><span>끝 마디별 실제 미달률을 다시 세어 상위 5개 도출</span></li>
+        </ol>
+        <p class="small">백로그, UPH, 잔업, 인건비는 SLA와 같은 날 함께 결정되는 결과 변수라 원인 규칙을 찾는 나무에서 뺐습니다.</p>
+      </div>
+      <div class="m-block">
+        <h3>한계</h3>
+        <ul class="limits">
+          <li><b>가상 데이터</b> 실제 쿠팡 운영 수치가 아니므로 1.2, 10.7%, 14개월 같은 기준은 실데이터로 다시 확인해야 합니다.</li>
+          <li><b>부하율의 정의</b> 실제 출근 인원을 쓰므로 결근 효과가 섞여 있습니다. 계획 단계에서는 계획 인원 기준 부하율도 함께 봐야 합니다.</li>
+          <li><b>적은 표본</b> 프로모션+명절(25일), 눈(67일)은 해석에 주의가 필요합니다.</li>
+          <li><b>데이터 생성 구조</b> 중첩 기간 SLA가 5개 센터 모두 정확히 80.00%여서, 가상 데이터에 하한값이 있을 수 있습니다.</li>
+        </ul>
+        <h4>다음 과제로 이어지는 것</h4>
+        <ul class="next">
+          <li>물량 예측: 월요일 1.28배, 프로모션 1.42배, 명절 1.32배, 중첩 1.88배</li>
+          <li>UPH 회귀: 단기 비중 39% 초과 구간의 처리량 저하</li>
+          <li>필요 인원 공식: 위 계산기의 두 식을 정교화</li>
+          <li>시프트 최적화: 부하율 1.2 이하와 인건비를 함께 고려</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- AI -->
+<section class="sec alt" id="ai">
+  <div class="wrap">
+    <header class="sec-head">
+      <span class="chap">AI 활용 과정</span>
+      <h2>네 단계를 거쳐 만든 보고서</h2>
+      <p class="sec-lede">분석 실행은 Antigravity, 초안은 Claude, 교차 검토는 Gemini, 수치 대조는 다시 Claude가 맡았습니다. 각 단계의 프롬프트와 AI 응답, 그에 대한 대응을 그대로 남겼습니다.</p>
+    </header>
+    <ol class="pipeline">
+      <li><b>분석 실행</b><span>Antigravity</span><small>analysis.py → result.md, 그림 12종</small></li>
+      <li><b>보고서 초안</b><span>Claude</span><small>result.md + 분석 방향 문서</small></li>
+      <li><b>교차 검토</b><span>Gemini</span><small>초안 + result.md</small></li>
+      <li><b>수치 대조</b><span>Claude</span><small>보완본 ↔ result.md, 불일치 0건</small></li>
+    </ol>
+
+    <div class="prompts">
+      <details class="pr">
+        <summary><span class="pr-n">프롬프트 1</span><span class="pr-t">보고서 초안 작성</span><span class="pr-ai">Claude</span></summary>
+        <div class="pr-body">
+          <h4>프롬프트 원문</h4>
+          <blockquote>첨부한 result.md(분석 결과)와 코드생성방향.md(분석 개요: 데이터, 분석 목적, 분석 방법)를 바탕으로 쿠팡 FC 인력계획 SLA 붕괴 조건 분석 보고서 초안을 작성해줘. 구성은 분석 개요, 데이터 설명, 분석 방법, 주요 결과(수치·표 포함), 시사점 및 제언 순서로 해줘.</blockquote>
+          <h4>AI 응답 요약</h4>
+          <ul>
+            <li>요청한 5개 장 순서로 초안을 쓰고 맨 앞에 한 문단 요약을 추가함.</li>
+            <li>수치는 result.md 값만 쓰고 가상 데이터임을 밝힘.</li>
+            <li>result.md 해석 중 수치와 맞지 않는 두 곳을 바로잡음: 단기 비중을 보조 요인으로 낮추고, FC_이천·FC_광주의 예외를 추가함.</li>
+          </ul>
+          <h4>대응</h4>
+          <table class="data compact resp">
+            <tbody>
+              <tr><th class="tag mod">수정</th><td>문체를 "~함" 보고서체로 통일, 시사점 5개를 경영학적 시사점 3개로 통합, 제언을 4개로 재구성</td></tr>
+              <tr><th class="tag del">제거</th><td>"비는 결근율과 SLA에 거의 영향이 없음" 문장(4.3)</td></tr>
+              <tr><th class="tag add">추가</th><td>부하율에 결근 효과가 섞여 있다는 주석, 결근율·요일 차이값, 부하율 1.2 통제선 해석, 필요 인원·결근 버퍼 공식과 10.7% 경보 기준</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+      <details class="pr">
+        <summary><span class="pr-n">프롬프트 2</span><span class="pr-t">초안 검토·보완</span><span class="pr-ai">Gemini</span></summary>
+        <div class="pr-body">
+          <h4>프롬프트 원문</h4>
+          <blockquote>첨부한 보고서 초안은 쿠팡 FC 인력계획 데이터(가상 데이터)로 SLA 붕괴 조건을 분석한 보고서야. result.md는 실제 분석 실행 결과야. 아래 기준으로 검토하고 보완해줘.<br>1. 보고서의 수치가 result.md와 일치하는지 확인하고, 틀린 곳은 표로 정리해줘.<br>2. 논리 흐름에서 근거가 약하거나 비약이 있는 주장을 지적해줘.<br>3. 경영학 관점에서 시사점과 제언을 더 구체적이고 실행 가능하게 다듬어줘(예: 필요 인원 공식, 날씨별 결근 버퍼).<br>4. 문장을 보고서체로 간결하게 다듬고, figures 그림 경로는 그대로 유지해줘.<br>5. 마지막에 수정한 내용 요약과 보완된 최종 보고서 전문을 Markdown으로 보여줘.</blockquote>
+          <h4>AI 응답 요약</h4>
+          <ul>
+            <li>결근율 차이(맑음 대비 3.0~3.2%p), 요일 간 SLA 차이(1.18%p) 등을 계산해 해석을 정량화함.</li>
+            <li>시사점 3개로 정리하고 필요 인원 공식, 결근 버퍼 공식, 10.7% 경보 기준을 추가함.</li>
+          </ul>
+          <h4>대응</h4>
+          <table class="data compact resp">
+            <tbody>
+              <tr><th class="tag mod">수정</th><td>"재대조 필요" 문구를 "대조 완료"로, "근속 연수"를 단위에 맞게 "근속 기간"으로, 눈 해석 문장과 5.1 근거를 수치 기반으로 다시 씀</td></tr>
+              <tr><th class="tag del">제거</th><td>변수 중요도 주석의 "소수점 자릿수 대조 필요" 문구</td></tr>
+              <tr><th class="tag add">추가</th><td>데이터 규모, 요일 표의 빠진 열, 1차 분기(1.203) 근거, 한파 위험, 센터 편차 0.15%p, 폭염 분기 설명, 80.00% 하한값 가능성</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+      <details class="pr">
+        <summary><span class="pr-n">프롬프트 3</span><span class="pr-t">수치 대조·최종 검토</span><span class="pr-ai">Claude</span></summary>
+        <div class="pr-body">
+          <h4>프롬프트 원문</h4>
+          <blockquote>아래는 쿠팡 FC 인력계획 가상 데이터 기반 SLA 붕괴 조건 분석 보고서 보완본이야. 첨부한 result.md의 실제 실행 결과와 대조해서 수치 오차나 누락이 있는지 확인하고, 보고서 완성도를 한 번 더 높여줘.<br>1. result.md의 수치와 보고서 본문·표가 100% 일치하는지 확인하고, 다른 부분이 있으면 표로 정리해줘.<br>2. 논리 흐름이나 표현에서 어색하거나 보완할 점이 있다면 수정해줘.<br>3. 문체는 보고서체로 간결하게 유지하고, 그림 경로는 그대로 유지해줘.<br>4. 마지막에 수정 사항 요약과 최종 보고서 전문을 Markdown으로 출력해줘.</blockquote>
+          <h4>AI 응답 요약</h4>
+          <ul>
+            <li>보완본의 모든 숫자를 result.md와 대조한 결과 불일치 없음.</li>
+            <li>요일 표의 빠진 열, 폭염 분기, 눈·한파 해석을 보완하고 표 안의 수식을 표 밖으로 옮김.</li>
+          </ul>
+          <h4>대응</h4>
+          <table class="data compact resp">
+            <tbody>
+              <tr><th class="tag mod">수정</th><td>대조를 마친 최종본을 제출용으로 채택, Word 제출을 위해 수식을 일반 텍스트 식으로 바꿈</td></tr>
+              <tr><th class="tag add">추가</th><td>보고서 첫머리에 AI 활용 과정(프롬프트, 응답, 대응) 장</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- REPORT -->
+<section class="sec" id="report">
+  <div class="wrap">
+    <header class="sec-head">
+      <span class="chap">보고서 원문</span>
+      <h2>13쪽 보고서와 그림 12장</h2>
+      <p class="sec-lede">표지는 생성형 AI(Claude)가 코드로 그린 그림입니다. 화살표나 키보드 ←, →로 넘겨 볼 수 있습니다.</p>
+    </header>
+    <div class="reader">
+      <div class="reader-stage">
+        <button class="pg-btn prev" id="pgPrev" aria-label="이전 쪽">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <figure class="page">
+          <img id="pgImg" src="assets/pages/p-01.jpg" alt="보고서 1쪽">
+        </figure>
+        <button class="pg-btn next" id="pgNext" aria-label="다음 쪽">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+      <div class="reader-bar">
+        <span class="pg-count"><b id="pgNum">1</b> / 13</span>
+        <div class="thumbs" id="thumbs"></div>
+      </div>
+      <div class="downloads">
+        <a class="btn primary" href="assets/fc-sla-report.pdf" download>PDF 내려받기 (13쪽)</a>
+        <a class="btn" href="assets/fc-sla-report.pdf" target="_blank" rel="noopener">새 창에서 PDF 열기</a>
+      </div>
+    </div>
+
+    <h3 class="gal-title">분석 그림 모음</h3>
+    <div class="gallery" id="gallery"></div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-inner">
+    <div>
+      <p class="foot-title">쿠팡 FC 인력계획: SLA 붕괴 조건 분석</p>
+      <p>한림대학교 경영학과 20212954 &nbsp;/&nbsp; AI 스마트워크 쿠팡 PBL 문제 1</p>
+    </div>
+    <p class="foot-note">이 사이트의 모든 수치는 PBL 문제집이 제공한 가상 데이터를 분석한 결과이며, 실제 쿠팡의 운영 실적이 아닙니다. 쿠팡과 제휴하거나 쿠팡이 만든 페이지가 아닙니다.</p>
+    <a class="to-top" href="#top">맨 위로</a>
+  </div>
+</footer>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="그림 크게 보기" hidden>
+  <button class="lb-close" id="lbClose" aria-label="닫기">닫기</button>
+  <button class="lb-nav lb-prev" id="lbPrev" aria-label="이전 그림"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <figure>
+    <img id="lbImg" src="" alt="">
+    <figcaption id="lbCap"></figcaption>
+  </figure>
+  <button class="lb-nav lb-next" id="lbNext" aria-label="다음 그림"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+</div>
+
+<script src="js/main.js"></script>
+</body>
+</html>
