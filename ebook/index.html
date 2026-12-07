@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>전자책 | SLA가 무너지는 조건</title>
+<meta name="description" content="쿠팡 FC 인력계획 SLA 붕괴 조건 분석 보고서를 책장 넘기듯 읽는 전자책">
+<meta property="og:title" content="전자책: SLA가 무너지는 조건, 부하율 1.2를 넘는 순간">
+<meta property="og:image" content="../assets/og.jpg">
+<meta name="theme-color" content="#0b1321">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230f1b30'/%3E%3Crect x='6' y='14' width='5' height='12' fill='%234a7cc0'/%3E%3Crect x='13.5' y='10' width='5' height='16' fill='%23e8964a'/%3E%3Crect x='21' y='6' width='5' height='20' fill='%23d9483b'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="ebook.css">
+</head>
+<body>
+<header class="bar">
+  <a class="back" href="../index.html#report" aria-label="보고서 사이트로 돌아가기">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>보고서 사이트</span>
+  </a>
+  <div class="title">
+    <b>SLA가 무너지는 조건</b>
+    <span>쿠팡 FC 인력계획 분석 보고서 · 전자책</span>
+  </div>
+  <div class="tools">
+    <div class="toc-wrap">
+      <button class="tool" id="tocBtn" aria-expanded="false" aria-controls="tocList">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span class="lbl">목차</span>
+      </button>
+      <ol class="toc" id="tocList" hidden></ol>
+    </div>
+    <button class="tool" id="soundBtn" aria-pressed="true" title="넘기는 소리">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg><span class="lbl">소리</span>
+    </button>
+    <button class="tool" id="fsBtn" title="전체 화면">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="lbl">전체 화면</span>
+    </button>
+    <a class="tool solid" href="../assets/fc-sla-report.pdf" download>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="lbl">PDF</span>
+    </a>
+  </div>
+</header>
+
+<main class="stage" id="stage">
+  <div class="loading" id="loading" role="status">
+    <div class="ld-bar"><span id="ldFill"></span></div>
+    <p id="ldText">책을 펼치는 중</p>
+  </div>
+  <div class="book-shell" id="shell">
+    <div id="book" aria-label="보고서 전자책"></div>
+  </div>
+  <button class="nav prev" id="prevBtn" aria-label="이전 쪽"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button class="nav next" id="nextBtn" aria-label="다음 쪽"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+</main>
+
+<footer class="dock">
+  <span class="where" id="where" aria-live="polite">표지</span>
+  <input type="range" id="scrub" min="0" max="13" value="0" aria-label="쪽 이동">
+  <span class="hint">모서리를 끌거나 양옆을 눌러 넘기세요. 키보드 ←, → 도 됩니다.</span>
+</footer>
+
+<script src="vendor/page-flip.browser.js"></script>
+<script src="ebook.js"></script>
+</body>
+</html>
