@@ -42,6 +42,14 @@ button{font:inherit;color:inherit}
 .toc a{text-decoration:none;font-size:14px;padding:6px 10px;border-radius:6px;color:#b8c3d6;white-space:nowrap;transition:color .2s,background .2s}
 .toc a:hover{color:#fff;background:rgba(255,255,255,.07)}
 .toc a.on{color:#fff;background:rgba(232,150,74,.18)}
+.bgm-btn{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px 0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:transparent;color:#dfe6f2;font-size:13.5px;cursor:pointer;flex:none;transition:border-color .2s,color .2s}
+.bgm-btn:hover{border-color:rgba(255,255,255,.5);color:#fff}
+.bgm-btn.is-on{color:var(--miss);border-color:rgba(232,150,74,.6)}
+.eq{display:inline-flex;align-items:flex-end;gap:2px;height:12px}
+.eq i{width:2px;height:4px;background:currentColor;border-radius:1px}
+.bgm-btn.is-on .eq i{animation:eq 1s ease-in-out infinite}
+.bgm-btn.is-on .eq i:nth-child(2){animation-delay:-.3s}.bgm-btn.is-on .eq i:nth-child(3){animation-delay:-.6s}.bgm-btn.is-on .eq i:nth-child(4){animation-delay:-.15s}
+@keyframes eq{0%,100%{height:3px}50%{height:12px}}
 .menu-btn{display:none;margin-left:auto;background:none;border:1px solid rgba(255,255,255,.25);border-radius:6px;padding:4px 12px;font-size:14px;color:#fff;cursor:pointer}
 .progress{position:absolute;left:0;right:0;bottom:0;height:2px}
 .progress span{display:block;height:100%;width:0;background:var(--miss)}
@@ -382,7 +390,8 @@ table.resp td{font-size:14.5px}
 /* responsive */
 @media (max-width:1080px){
   .toc{display:none}
-  .menu-btn{display:block}
+  .menu-btn{display:block;margin-left:10px}
+  .bgm-btn{margin-left:auto}
   .summary-grid,.panel-grid,.load-lab{grid-template-columns:1fr}
   .tree-wrap{grid-template-columns:1fr}
   .method-grid{grid-template-columns:1fr 1fr}
@@ -393,6 +402,8 @@ table.resp td{font-size:14.5px}
   .tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
   .tabs button{white-space:nowrap;padding:12px 14px}
   .hero-cover{display:none}
+  .bgm-btn{width:36px;height:36px;padding:0;justify-content:center}
+  .bgm-label{display:none}
   body{font-size:16px}
   .wrap,.hero-inner{padding:0 20px}
   .topbar{padding:0 16px}
@@ -441,7 +452,7 @@ table.resp td{font-size:14.5px}
   *,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}
 }
 @media print{
-  .topbar,.mobile-nav,.lightbox,.downloads,.thumbs,.pg-btn,.tabs,.calc{display:none!important}
+  .topbar,.mobile-nav,.bgm-btn,.lightbox,.downloads,.thumbs,.pg-btn,.tabs,.calc{display:none!important}
   .tabpanel[hidden]{display:block!important}
   .sec{padding:28px 0;break-inside:avoid-page}
   .hero,.sec.dark,.reader,.load-panel,.leaf-card{background:#fff!important;color:#000!important}

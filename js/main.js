@@ -67,6 +67,48 @@
     o.observe(el);
   };
 
+  /* ---------- 배경음악 (기본 꺼짐) ---------- */
+  const bgm = $('#bgm'), bgmBtn = $('#bgmBtn');
+  if (bgm && bgmBtn) {
+    const TARGET = 0.35;
+    let raf;
+    const fade = (to, ms, done) => {
+      cancelAnimationFrame(raf);
+      const from = bgm.volume, t0 = performance.now();
+      const tick = t => {
+        const k = Math.min(1, (t - t0) / ms);
+        bgm.volume = from + (to - from) * k;
+        if (k < 1) raf = requestAnimationFrame(tick); else if (done) done();
+      };
+      raf = requestAnimationFrame(tick);
+    };
+    const setUI = on => {
+      bgmBtn.classList.toggle('is-on', on);
+      bgmBtn.setAttribute('aria-pressed', on);
+      bgmBtn.setAttribute('aria-label', on ? '배경음악 끄기' : '배경음악 켜기');
+      bgmBtn.querySelector('.bgm-label').textContent = on ? '음악 끄기' : '음악 켜기';
+    };
+    const play = () => { bgm.volume = 0; return bgm.play().then(() => { setUI(true); fade(TARGET, 1600); }).catch(() => setUI(false)); };
+    const stop = () => { setUI(false); fade(0, 600, () => bgm.pause()); };
+    const save = v => { try { localStorage.setItem('fcBgm', v); } catch (e) {} };
+    bgmBtn.addEventListener('click', () => {
+      if (!bgmBtn.classList.contains('is-on')) { play(); save('on'); } else { stop(); save('off'); }
+    });
+    let pref = null; try { pref = localStorage.getItem('fcBgm'); } catch (e) {}
+    if (pref === 'on') {
+      const resume = e => {
+        if (e.target.closest && e.target.closest('#bgmBtn')) return;
+        if (bgm.paused) play();
+        document.removeEventListener('pointerdown', resume);
+      };
+      document.addEventListener('pointerdown', resume);
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && !bgm.paused) bgm.pause();
+      else if (!document.hidden && bgmBtn.classList.contains('is-on')) bgm.play().catch(() => {});
+    });
+  }
+
   /* ---------- hero strip ---------- */
   const strip = $('#stripSvg');
   const tip = $('#stripTip');
