@@ -518,6 +518,18 @@ table.resp td{font-size:14.5px}
   .req li b{grid-column:2}
   .req li{grid-auto-flow:row}
 }
+.works-band{background:linear-gradient(180deg,#0f1b30,#05080f);color:#e8edf5;padding:90px 0 96px}
+.wb-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
+.wb-k{font-family:var(--cond);font-weight:600;font-size:13px;letter-spacing:.18em;color:var(--miss);margin:0}
+.wb-head h2{font-size:clamp(28px,3.4vw,44px);color:#fff;margin:8px 0 0;letter-spacing:-.02em}
+.wb-head p{color:#aab6c9;margin:10px 0 0;max-width:560px}
+.wb-reel{list-style:none;margin:36px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.wb-reel a{display:block;position:relative;border-radius:8px;overflow:hidden;text-decoration:none;color:#fff;border:1px solid rgba(255,255,255,.08)}
+.wb-reel img{width:100%;aspect-ratio:16/10;object-fit:cover;filter:brightness(.7) saturate(.85);transition:filter .3s,transform .5s}
+.wb-reel a:hover img{filter:none;transform:scale(1.05)}
+.wb-reel span{position:absolute;left:10px;right:10px;bottom:8px;font-size:13px;font-weight:600;line-height:1.35;text-shadow:0 1px 8px #000}
+.wb-reel b{display:block;font-family:var(--cond);color:#ffb27a;font-size:12px}
+@media (max-width:720px){.wb-reel{grid-template-columns:1fr 1fr}.wb-reel li:last-child{display:none}}
 /* ---------- 3D hero ---------- */
 .h3d{position:relative;height:100vh;height:100svh;min-height:640px;background:#05080f;color:#e8edf5;overflow:hidden}
 .h3d-stage{position:absolute;inset:0;cursor:grab;touch-action:pan-y}
