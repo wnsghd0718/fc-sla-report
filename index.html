@@ -7,7 +7,13 @@
 <meta name="description" content="물류센터 5곳, 546일 운영 기록에서 정시 출고율(SLA)이 떨어지는 날의 공통 조건을 찾고 인력계획 기준으로 바꾼 데이터 분석 보고서.">
 <meta property="og:title" content="SLA가 무너지는 조건: 부하율 1.2를 넘는 순간">
 <meta property="og:description" content="쿠팡 PBL 문제 1, FC 인력계획 SLA 붕괴 조건 분석 보고서 (한림대학교 경영학과 20212954)">
-<meta property="og:image" content="assets/og.jpg">
+<meta property="og:image" content="https://wnsghd0718.github.io/fc-sla-report/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://wnsghd0718.github.io/fc-sla-report/">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://wnsghd0718.github.io/fc-sla-report/">
 <meta property="og:type" content="article">
 <meta name="theme-color" content="#0f1b30">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230f1b30'/%3E%3Crect x='6' y='14' width='5' height='12' fill='%234a7cc0'/%3E%3Crect x='13.5' y='10' width='5' height='16' fill='%23e8964a'/%3E%3Crect x='21' y='6' width='5' height='20' fill='%23d9483b'/%3E%3C/svg%3E">
@@ -30,7 +36,7 @@
     <a href="#load">부하율</a>
     <a href="#factors">날씨·요일·센터</a>
     <a href="#tree">붕괴 규칙</a>
-    <a href="#action">제언</a>
+    <a href="#action">제언·시뮬레이터</a>
     <a href="#method">방법·한계</a>
     <a href="#ai">AI 활용</a>
     <a href="#report">보고서 원문</a>
@@ -47,17 +53,25 @@
 
 <main>
 <!-- HERO -->
-<section class="hero" id="top">
-  <div class="hero-grid" aria-hidden="true"></div>
-  <div class="hero-inner">
-    <a class="hero-cover" href="ebook/"><img src="assets/cover.jpg" alt="보고서 표지: SLA가 무너지는 조건, 부하율 1.2를 넘는 순간" width="190" height="269"><span>표지: 생성형 AI(Claude) 제작<br>전자책으로 펼쳐 읽기</span></a>
-    <p class="hero-kicker">쿠팡 PBL 문제 1 &nbsp;/&nbsp; FC 인력계획 분석 과제 1</p>
-    <h1 class="hero-title">
-      <span>SLA가 무너지는 조건,</span>
-      <span>부하율 <b class="num">1.2</b>를 넘는 순간</span>
-    </h1>
-    <p class="hero-lede">물류센터 5곳, 546일의 운영 기록 2,730행. 정시 출고율이 떨어진 날들을 한 줄로 세우면, 같은 자리에서 색이 바뀝니다.</p>
+<section class="h3d" id="top" aria-label="첫 화면">
+  <div class="h3d-stage" id="hero3d">
+    <div class="h3d-shade" aria-hidden="true"></div>
+    <span class="h3d-tag" id="h3dTag" aria-hidden="true">부하율 1.2 ─────</span>
+    <div class="h3d-tip" id="h3dTip" role="status" aria-live="polite"></div>
+  </div>
+  <div class="h3d-copy">
+    <p class="h3d-kicker">쿠팡 PBL 문제 1 · FC 인력계획 데이터 분석</p>
+    <h1 class="h3d-title"><span>2,730개의 하루 중</span><span>부하율 <b class="num">1.2</b>를 넘은 날</span></h1>
+    <p class="h3d-lede">상자 하나가 물류센터의 하루입니다. 높이는 그날의 부하율, 색은 정시 출고율(SLA). 주황 유리판을 뚫고 올라온 날부터 약속이 무너집니다.</p>
+    <div class="h3d-cta"><a class="btn primary" href="#summary">분석 결과 보기</a><a class="btn ghost" href="#motion">66초 해설 영상</a></div>
+  </div>
+  <ul class="h3d-legend" aria-label="색 범례"><li><i class="sw ok"></i>SLA 99% 이상</li><li><i class="sw miss"></i>95~99%</li><li><i class="sw bad"></i>95% 미만</li></ul>
+  <p class="h3d-hint" aria-hidden="true">끌어서 돌려 보기 · 상자에 마우스를 올리면 구간 값</p>
+  <a class="h3d-scroll" href="#prologue" aria-label="아래로">SCROLL</a>
+</section>
 
+<section class="prologue" id="prologue">
+  <div class="wrap">
     <figure class="strip" id="strip">
       <div class="strip-head">
         <span class="strip-title">2,730일을 부하율 순서로 세운 그림</span>
@@ -73,7 +87,6 @@
       </div>
       <figcaption>한 칸이 센터 하나의 하루입니다. 구간별 일수와 미달 비율(보고서 4.2절 표)로 칸을 채웠고, 칸 위에 마우스를 올리면 구간별 값이 보입니다.</figcaption>
     </figure>
-
     <dl class="hero-meta">
       <div><dt>작성</dt><dd>한림대학교 경영학과 20212954</dd></div>
       <div><dt>과목</dt><dd>AI 스마트워크</dd></div>
@@ -123,19 +136,38 @@
   <div class="wrap">
     <header class="sec-head">
       <span class="chap">분석결과 모션</span>
-      <h2>66초로 보는 분석 결과</h2>
-      <p class="sec-lede">질문, 부하율, 물량과 인원의 격차, 1.2를 넘는 순간, 붕괴 조건, 제언까지 여섯 장면으로 설명합니다. 영상에는 사이트와 같은 배경음악이 들어 있습니다. 모션은 생성형 AI(Claude)로 제작했습니다.</p>
+      <h2>66초 해설 영상으로 보는 분석 결과</h2>
+      <p class="sec-lede">질문, 부하율, 물량과 인원의 격차, 1.2를 넘는 순간, 붕괴 조건, 제언까지 여섯 장면으로 설명합니다. 목소리 해설과 자막, 배경음악이 함께 들어 있어 소리를 켜고 보면 분석 흐름을 그대로 따라갈 수 있습니다. 모션은 생성형 AI(Claude)로 제작했고, 목소리 해설은 음성 합성 모델(Supertonic)로 만들었습니다.</p>
     </header>
     <div class="motion-box">
-      <video controls preload="none" playsinline poster="motion/poster.jpg" width="1280" height="720">
+      <video id="motionVideo" controls preload="none" playsinline poster="motion/poster.jpg" width="1280" height="720">
         <source src="motion/20212954_분석결과_모션.mp4" type="video/mp4">
       </video>
     </div>
     <div class="downloads" style="margin-top:18px">
-      <a class="btn primary" href="motion/">조작하며 보기 (HTML)</a>
+      <a class="btn primary" href="motion/">장면별로 조작하며 보기 (HTML)</a>
       <a class="btn" href="motion/20212954_분석결과_모션.mp4" download>MP4 내려받기</a>
     </div>
   </div>
+</section>
+
+<section class="cut" aria-label="장면 01: 기간유형">
+  <div class="cut-grid" aria-hidden="true"></div><div class="cut-vig" aria-hidden="true"></div>
+  <div class="cut-bar top" aria-hidden="true"></div>
+  <div class="cut-inner wrap split">
+    <div class="cut-text">
+    <div class="cut-big rv" aria-hidden="true">1.42<small>×</small></div>
+    <h2 class="cut-title rv">물량은 늘었는데,<br>사람은 덜 늘었다</h2>
+    <p class="cut-lede rv">프로모션 기간에 물량은 평상시의 1.42배가 됐지만 계획 인원은 1.16배에 그쳤습니다. 명절과 겹친 25일은 물량이 1.88배였습니다.</p>
+    </div>
+    <div class="cut-vis rv" aria-hidden="true">
+      <div class="cv-row"><span>물량</span><i style="--w:71%"></i><b>1.42배</b></div>
+      <div class="cv-row people"><span>계획 인원</span><i style="--w:58%"></i><b>1.16배</b></div>
+      <div class="cv-row base"><span>평상시</span><i style="--w:50%"></i><b>1.00</b></div>
+      <p>프로모션 기간 · 평상시 평균 대비 배율</p>
+    </div>
+  </div>
+  <div class="cut-bar bottom"><div class="wrap cut-tc"><span>SCENE <b>01</b> / 04 · 기간유형</span><span class="cut-next">다음 · 4.1 물량과 인력 계획의 격차</span></div></div>
 </section>
 
 <!-- PERIOD -->
@@ -169,6 +201,17 @@
       <button class="fig" data-fig="3"><img src="assets/fig/fig03.png" alt="그림 3. 기간유형별 SLA 분포" loading="lazy"><span>그림 3. 기간유형별 SLA 분포</span></button>
     </div>
   </div>
+</section>
+
+<section class="cut has-photo" aria-label="장면 02: 부하율">
+  <div class="cut-photo" aria-hidden="true"></div><div class="cut-vig" aria-hidden="true"></div>
+  <div class="cut-bar top" aria-hidden="true"></div>
+  <div class="cut-inner wrap">
+    <div class="cut-big rv" aria-hidden="true">1.2</div>
+    <h2 class="cut-title rv">일이 사람을 넘어서는 순간,<br>약속이 무너집니다</h2>
+    <p class="cut-lede rv">부하율이 1.2를 넘은 352일, SLA 99% 미달 비율은 9.3%에서 73.6%로 뛰었습니다.</p><p class="cut-credit">사진: 생성형 AI(Gemini) 생성 이미지 · 실제 쿠팡 물류센터가 아님</p>
+  </div>
+  <div class="cut-bar bottom"><div class="wrap cut-tc"><span>SCENE <b>02</b> / 04 · 부하율</span><span class="cut-next">다음 · 4.2 SLA가 꺾이는 임계점</span></div></div>
 </section>
 
 <!-- LOAD -->
@@ -336,6 +379,23 @@
   </div>
 </section>
 
+<section class="cut" aria-label="장면 03: 붕괴 규칙">
+  <div class="cut-grid" aria-hidden="true"></div><div class="cut-vig" aria-hidden="true"></div>
+  <div class="cut-bar top" aria-hidden="true"></div>
+  <div class="cut-inner wrap split">
+    <div class="cut-text">
+    <div class="cut-big rv" aria-hidden="true">97.6%</div>
+    <h2 class="cut-title rv">과부하에 숙련도까지<br>낮은 날</h2>
+    <p class="cut-lede rv">부하율 1.29 초과, 평균 근속 14개월 이하. 이 두 조건이 겹친 165일 중 97.6%가 SLA 99%를 지키지 못했습니다.</p>
+    </div>
+    <div class="cut-vis rv" aria-hidden="true">
+      <div class="waffle"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i></div>
+      <p><b>161일</b>이 SLA 99% 미달 · 165일 중</p>
+    </div>
+  </div>
+  <div class="cut-bar bottom"><div class="wrap cut-tc"><span>SCENE <b>03</b> / 04 · 붕괴 규칙</span><span class="cut-next">다음 · 4.8 의사결정나무로 찾은 규칙</span></div></div>
+</section>
+
 <!-- TREE -->
 <section class="sec" id="tree">
   <div class="wrap">
@@ -361,6 +421,17 @@
       <button class="fig" data-fig="12"><img src="assets/fig/fig12.png" alt="그림 12. 의사결정나무 원본" loading="lazy"><span>그림 12. 의사결정나무 원본 출력</span></button>
     </div>
   </div>
+</section>
+
+<section class="cut" aria-label="장면 04: 제언">
+  <div class="cut-grid" aria-hidden="true"></div><div class="cut-vig" aria-hidden="true"></div>
+  <div class="cut-bar top" aria-hidden="true"></div>
+  <div class="cut-inner wrap">
+    <div class="cut-big rv" aria-hidden="true">≤1.2</div>
+    <h2 class="cut-title rv">그래서,<br>부하율은 1.2 아래로</h2>
+    <p class="cut-lede rv">상한을 먼저 지키고, 결근 버퍼와 숙련 인력 배치, 피크 탄력 운영으로 나머지를 메웁니다.</p>
+  </div>
+  <div class="cut-bar bottom"><div class="wrap cut-tc"><span>SCENE <b>04</b> / 04 · 제언</span><span class="cut-next">다음 · 5 인력계획에 옮길 네 가지 기준</span></div></div>
 </section>
 
 <!-- ACTION -->
@@ -424,6 +495,34 @@
         <div><span>현재 계획의 예상 부하율</span><b class="num" id="oLoad">–</b><small id="oLoadNote">–</small></div>
       </div>
       <p class="calc-foot">예상 부하율 옆의 값은 과거 같은 구간의 기록이며 예측이 아닙니다. 기본값은 프로모션 기간 평균 물량(79,596건)입니다.</p>
+    </div>
+    <div class="sim" id="sim">
+      <div class="calc-head">
+        <h3>인원을 늘리면 어떻게 될까</h3>
+        <p>기간유형을 고르고 출근 인원을 늘려 보세요. 부하율이 바뀌면 과거 같은 구간의 기록을 보여 줍니다.</p>
+      </div>
+      <div class="sim-periods" role="radiogroup" aria-label="기간유형">
+        <button type="button" role="radio" data-p="0" aria-checked="false">평상시<small>부하율 1.03</small></button>
+        <button type="button" role="radio" data-p="1" aria-checked="false">명절<small>1.30</small></button>
+        <button type="button" role="radio" data-p="2" aria-checked="true">프로모션<small>1.30</small></button>
+        <button type="button" role="radio" data-p="3" aria-checked="false">프로모션+명절<small>1.61</small></button>
+      </div>
+      <label class="sim-slider">출근 인원 <b class="num" id="simPctLbl">+0%</b>
+        <input type="range" id="simPct" min="0" max="50" step="1" value="0" aria-describedby="simNeed">
+      </label>
+      <div class="sim-track" aria-hidden="true">
+        <div class="sim-zones"><i style="width:40%"></i><i style="width:20%"></i><i style="width:40%"></i></div>
+        <span class="sim-limit" style="left:40%"></span>
+        <span class="sim-base" id="simBase"></span>
+        <span class="sim-dot" id="simDot"></span>
+        <div class="sim-ticks"><span style="left:0">0.9</span><span style="left:20%">1.0</span><span style="left:40%">1.2</span><span style="left:60%">1.3</span><span style="left:100%">1.7</span></div>
+      </div>
+      <div class="calc-out sim-out">
+        <div id="simLoadBox"><span>예상 부하율</span><b class="num" id="simLoad">–</b><small id="simBin">–</small></div>
+        <div><span>과거 같은 구간의 99% 미달</span><b class="num" id="simF99">–</b><small id="simDays">–</small></div>
+        <div><span>과거 같은 구간의 평균 SLA</span><b class="num" id="simSla">–</b><small id="simNeed">–</small></div>
+      </div>
+      <p class="calc-foot">부하율 = 물량 ÷ (출근 인원 × 38 × 8)이므로 출근 인원을 x% 늘리면 부하율은 1/(1+x)배가 됩니다. 오른쪽 두 값은 보고서 표 7(부하율 구간별 SLA)의 과거 기록이며 예측이 아닙니다.</p>
     </div>
   </div>
 </section>
@@ -491,9 +590,15 @@
   <div class="wrap">
     <header class="sec-head">
       <span class="chap">AI 활용 과정</span>
-      <h2>네 단계를 거쳐 만든 보고서</h2>
-      <p class="sec-lede">분석 실행은 Antigravity, 초안은 Claude, 교차 검토는 Gemini, 수치 대조는 다시 Claude가 맡았습니다. 각 단계의 프롬프트와 AI 응답, 그에 대한 대응을 그대로 남겼습니다.</p>
+      <h2>세 가지 생성형 AI로 만든 보고서와 사이트</h2>
+      <p class="sec-lede">분석 실행은 Antigravity, 초안은 Claude, 교차 검토는 Gemini, 수치 대조는 다시 Claude가 맡았습니다. 이미지는 Gemini, 웹사이트·e-book·모션은 Claude로 만들었습니다. 각 단계의 프롬프트와 AI 응답, 그에 대한 대응을 그대로 남겼습니다.</p>
     </header>
+    <ul class="ai-tools">
+      <li><b>Claude</b><a href="https://claude.ai" target="_blank" rel="noopener">claude.ai</a><span>보고서 초안, 수치 대조, 표지, 웹사이트·e-book·모션</span></li>
+      <li><b>Gemini</b><a href="https://gemini.google.com" target="_blank" rel="noopener">gemini.google.com</a><span>초안 교차 검토·보완, 물류센터 이미지</span></li>
+      <li><b>Antigravity</b><a href="https://antigravity.google" target="_blank" rel="noopener">antigravity.google</a><span>분석 코드 실행, result.md와 그림 12장</span></li>
+      <li class="ai-env"><b>Google Colab</b><a href="https://colab.research.google.com" target="_blank" rel="noopener">colab.research.google.com</a><span>분석 노트북 실행 환경 (생성형 AI 아님)</span></li>
+    </ul>
     <ol class="pipeline">
       <li><b>분석 실행</b><span>Antigravity</span><small>analysis.py → result.md, 그림 12종</small></li>
       <li><b>보고서 초안</b><span>Claude</span><small>result.md + 분석 방향 문서</small></li>
@@ -557,12 +662,65 @@
           <table class="data compact resp">
             <tbody>
               <tr><th class="tag mod">수정</th><td>대조를 마친 최종본을 제출용으로 채택, Word 제출을 위해 수식을 일반 텍스트 식으로 바꿈</td></tr>
-              <tr><th class="tag add">추가</th><td>보고서 첫머리에 AI 활용 과정(프롬프트, 응답, 대응) 장</td></tr>
+              <tr><th class="tag add">추가</th><td>보고서 6장에 AI 활용 과정(사용한 AI와 주소, 프롬프트, 응답, 대응)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+      <details class="pr">
+        <summary><span class="pr-n">프롬프트 4</span><span class="pr-t">웹사이트·e-book·모션 제작</span><span class="pr-ai">Claude</span></summary>
+        <div class="pr-body">
+          <h4>요청 순서 (실제 대화, 맞춤법만 정리)</h4>
+          <ol class="req">
+            <li><b>사이트 제작</b>내가 작성한 쿠팡 보고서의 주제로 된 웹사이트를 만들어줘. 기존 내 웹사이트는 나중에 쓸 거라 그대로 두고, 지금은 GitHub로만 연동할게.</li>
+            <li><b>요구사항 반영</b>배경음악 들어갔나? 내가 이전 웹사이트에 요청했던 내용들이 다 들어가야 돼.</li>
+            <li><b>e-book</b>e북으로 볼 수 있는 것도 만들어줘.</li>
+            <li><b>분석결과 모션</b>(기말과제 요건을 보여 주며) 이게 내 기말고사 과제야. 빠진 부분을 채워줘.</li>
+            <li><b>고도화</b>기말 대체 과제라 다른 사람보다 훨씬 잘해야 돼. 보완할 부분을 전부 말해 보고, 전부 다 고도화되게 해줘.</li>
+            <li><b>첫인상 개선</b>그냥 다 밋밋해. 만점 못 받을 거 같아. (시안 3개 중 3D와 영화식 스크롤을 섞는 안 선택)</li>
+          </ol>
+          <h4>AI 결과물</h4>
+          <ul>
+            <li>보고서 수치로 만든 한 페이지 사이트: 2,730칸 부하율 띠 그림, 의사결정나무 클릭, 필요 인원 계산기, 인원 시뮬레이터</li>
+            <li>책장 넘기기 e-book, 66초 6장면 모션(HTML·MP4, 목소리 해설·자막·배경음악)</li>
+            <li>2,730개 하루를 상자로 세운 3D 첫 화면(Three.js), 큰 숫자와 생성 이미지로 된 영화식 장면 전환 4개</li>
+          </ul>
+          <h4>대응</h4>
+          <table class="data compact resp">
+            <tbody>
+              <tr><th class="tag mod">수정</th><td>PC 화면에 모바일 메뉴가 보이던 문제, 그래프 라벨 겹침, 모션 띠 그림이 화면 밖으로 잘리던 문제, 보고서 PDF의 대체 글꼴</td></tr>
+              <tr><th class="tag del">제거</th><td>과장된 소개 문구, 인물 사진, 모션 장면에서 숫자와 겹치던 괄호 표시, 유지 기간이 불확실한 보조 배포 주소</td></tr>
+              <tr><th class="tag add">추가</th><td>배경음악(기본 꺼짐), 404 안내, e-book 목차·넘김 소리, 모션 목소리 해설, 보고서 목차·쪽 번호·한 장 요약</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+      <details class="pr">
+        <summary><span class="pr-n">프롬프트 5</span><span class="pr-t">보고서에 넣을 이미지 생성</span><span class="pr-ai">Gemini</span></summary>
+        <div class="pr-body">
+          <figure class="gen-img"><img src="assets/gemini.jpg" alt="생성형 AI(Gemini)가 생성한 이미지: 상자가 몰려드는 밤의 물류센터" loading="lazy" width="1200" height="675"><figcaption>생성형 AI(Gemini)가 생성한 이미지. 실제 쿠팡 물류센터 사진이 아닙니다.</figcaption></figure>
+          <h4>프롬프트 원문</h4>
+          <blockquote>대형 물류센터 내부의 밤 장면을 그려줘. 컨베이어 벨트 위로 상자가 몰려들어 쌓이고 있고, 작업자는 몇 명뿐이라 일이 사람보다 많은 상황이 느껴지게. 남색 조명에 주황색 경고등 포인트, 사실적인 사진 스타일, 16:9 가로 비율. 사람 얼굴은 보이지 않게, 글자와 회사 로고는 넣지 마.</blockquote>
+          <h4>대응</h4>
+          <table class="data compact resp">
+            <tbody>
+              <tr><th class="tag mod">수정</th><td>보고서 6.5절과 이 사이트에 크기만 맞춰 넣음</td></tr>
+              <tr><th class="tag add">추가</th><td>글자·로고·식별 가능한 얼굴이 없는지 확인하고, 생성 이미지라는 설명을 붙임</td></tr>
             </tbody>
           </table>
         </div>
       </details>
     </div>
+
+    <h3 class="tl-title">제작 기록</h3>
+    <ol class="timeline">
+      <li><time>11.18</time><b>분석 방향과 실행</b><span>질문 5개로 분석 범위를 정하고 Colab·Antigravity에서 그림 12장과 result.md 생성</span></li>
+      <li><time>11.23</time><b>보고서 초안과 교차 검토</b><span>Claude 초안 → Gemini 보완 → Claude 수치 대조, 불일치 0건</span></li>
+      <li><time>11.25</time><b>1차 제출</b><span>Prompt, AI 응답 대응, 보고서를 Word 세 파일로 정리</span></li>
+      <li><time>12.05</time><b>주제 웹사이트</b><span>띠 그림, 의사결정나무, 필요 인원 계산기, GitHub Pages 공개</span></li>
+      <li><time>12.07</time><b>e-book과 발표 준비</b><span>책장 넘기기 리더, 배경음악, 발표 자료</span></li>
+      <li><time>12.08</time><b>기말 보고서와 모션</b><span>AI 활용 6장, Gemini 이미지, 66초 해설 영상, 목차·요약을 갖춘 최종 보고서</span></li>
+    </ol>
   </div>
 </section>
 
@@ -571,7 +729,7 @@
   <div class="wrap">
     <header class="sec-head">
       <span class="chap">보고서 원문</span>
-      <h2>17쪽 보고서와 그림 12장</h2>
+      <h2>26쪽 보고서와 그림 12장</h2>
       <p class="sec-lede">표지는 생성형 AI(Claude)가 코드로 그린 그림입니다. 아래에서 바로 넘겨 보거나, 책장을 넘기듯 읽는 전자책으로 열 수 있습니다.</p>
     </header>
     <div class="reader">
@@ -587,15 +745,26 @@
         </button>
       </div>
       <div class="reader-bar">
-        <span class="pg-count"><b id="pgNum">1</b> / 17</span>
+        <span class="pg-count"><b id="pgNum">1</b> / 26</span>
         <div class="thumbs" id="thumbs"></div>
       </div>
       <div class="downloads">
         <a class="btn primary" href="ebook/">전자책으로 읽기</a>
-        <a class="btn" href="assets/fc-sla-report.pdf" download>PDF 내려받기 (17쪽)</a>
+        <a class="btn" href="assets/fc-sla-report.pdf" download>PDF 내려받기 (26쪽)</a>
         <a class="btn" href="assets/fc-sla-report.pdf" target="_blank" rel="noopener">새 창에서 PDF 열기</a>
       </div>
     </div>
+
+    <h3 class="gal-title">자료 내려받기</h3>
+    <ul class="files">
+      <li><a href="assets/fc-sla-report.pdf" download><b>보고서 PDF</b><span>26쪽 · 제출본</span></a></li>
+      <li><a href="assets/files/20212954_SLA_report.docx" download><b>보고서 Word</b><span>.docx · 편집 가능</span></a></li>
+      <li><a href="assets/files/20212954_SLA_analysis.ipynb" download><b>분석 노트북</b><span>.ipynb · Colab 실행 결과 포함</span></a></li>
+      <li><a href="assets/files/20212954_figures.zip" download><b>그림 12장</b><span>.zip · PNG 원본</span></a></li>
+      <li><a href="assets/top5.csv" download><b>붕괴 조건 상위 5개</b><span>.csv · 의사결정나무 끝 마디 집계</span></a></li>
+      <li><a href="motion/20212954_분석결과_모션.mp4" download><b>해설 영상</b><span>.mp4 · 66초</span></a></li>
+    </ul>
+    <p class="small">원본 데이터(P1_fc_workforce_daily.csv)는 PBL 문제집 자료라 함께 올리지 않았습니다.</p>
 
     <h3 class="gal-title">분석 그림 모음</h3>
     <div class="gallery" id="gallery"></div>
@@ -609,7 +778,7 @@
       <p class="foot-title">쿠팡 FC 인력계획: SLA 붕괴 조건 분석</p>
       <p>한림대학교 경영학과 20212954 &nbsp;/&nbsp; AI 스마트워크 쿠팡 PBL 문제 1</p>
     </div>
-    <p class="foot-note">이 사이트의 모든 수치는 PBL 문제집이 제공한 가상 데이터를 분석한 결과이며, 실제 쿠팡의 운영 실적이 아닙니다. 쿠팡과 제휴하거나 쿠팡이 만든 페이지가 아닙니다. 표지 그림과 분석결과 모션(HTML·MP4)은 생성형 AI(Claude)로 만들었고, 배경음악은 코드로 직접 합성한 곡입니다.</p>
+    <p class="foot-note">이 사이트의 모든 수치는 PBL 문제집이 제공한 가상 데이터를 분석한 결과이며, 실제 쿠팡의 운영 실적이 아닙니다. 쿠팡과 제휴하거나 쿠팡이 만든 페이지가 아닙니다. 표지 그림, 첫 화면 3D 장면, 분석결과 모션(HTML·MP4)은 생성형 AI(Claude), 물류센터 이미지는 생성형 AI(Gemini)로 만들었습니다. 모션의 목소리 해설은 음성 합성 모델(Supertonic)로 만들었고, 배경음악은 코드로 직접 합성한 곡입니다.</p>
     <a class="to-top" href="#top">맨 위로</a>
   </div>
 </footer>
@@ -626,5 +795,6 @@
 
 <audio id="bgm" src="assets/audio/bgm.mp3" loop preload="none"></audio>
 <script src="js/main.js"></script>
+<script type="module" src="js/hero3d.js"></script>
 </body>
 </html>

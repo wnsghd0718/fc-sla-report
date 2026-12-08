@@ -473,8 +473,63 @@
   [cD, cA, cP].forEach(el => el.addEventListener('input', calc));
   calc();
 
+  /* ---------- staffing simulator ---------- */
+  const SIMP = [1.03, 1.30, 1.30, 1.61];
+  const SBINS = [
+    { key: '1.0 이하', lo: 0, hi: 1.0, n: 638, sla: 99.64, f99: 8.8 },
+    { key: '1.0~1.1', lo: 1.0, hi: 1.1, n: 1443, sla: 99.63, f99: 8.5 },
+    { key: '1.1~1.2', lo: 1.1, hi: 1.2, n: 297, sla: 99.25, f99: 14.1 },
+    { key: '1.2~1.3', lo: 1.2, hi: 1.3, n: 172, sla: 95.36, f99: 52.9 },
+    { key: '1.3 초과', lo: 1.3, hi: 9, n: 180, sla: 85.91, f99: 93.3 }];
+  const simBtns = [...document.querySelectorAll('.sim-periods button')];
+  const simPct = $('#simPct');
+  if (simPct) {
+    let sp = 2;
+    // track: 0.9 -> 0%, 1.0 -> 20%, 1.2 -> 40%, 1.3 -> 60%, 1.7 -> 100%
+    const pos = L => {
+      const P = [[0.9, 0], [1.0, 20], [1.2, 40], [1.3, 60], [1.7, 100]];
+      L = Math.max(0.9, Math.min(1.7, L));
+      for (let i = 1; i < P.length; i++) if (L <= P[i][0]) return P[i - 1][1] + (L - P[i - 1][0]) / (P[i][0] - P[i - 1][0]) * (P[i][1] - P[i - 1][1]);
+      return 100;
+    };
+    const sim = () => {
+      const x = +simPct.value / 100, base = SIMP[sp], L = base / (1 + x);
+      const b = SBINS.find(d => L <= d.hi && L > d.lo) || SBINS[0];
+      $('#simPctLbl').textContent = '+' + simPct.value + '%';
+      $('#simLoad').textContent = L.toFixed(2);
+      $('#simBin').textContent = `부하율 ${b.key} 구간`;
+      $('#simF99').textContent = b.f99.toFixed(1) + '%';
+      $('#simDays').textContent = `과거 ${fmt(b.n)}일 기록`;
+      $('#simSla').textContent = b.sla.toFixed(2) + '%';
+      const need = Math.max(0, Math.ceil((base / 1.2 - 1) * 1000) / 10);
+      $('#simNeed').textContent = need > 0 ? `1.2 아래로 내리려면 최소 +${need.toFixed(1)}%` : '이미 1.2 아래입니다';
+      $('#simBase').style.left = pos(base) + '%';
+      $('#simDot').style.left = pos(L) + '%';
+      const box = $('#simLoadBox');
+      box.classList.toggle('warn', L > 1.2); box.classList.toggle('safe', L <= 1.2);
+      $('#simF99').parentElement.classList.toggle('warn', b.f99 > 50);
+      $('#simF99').parentElement.classList.toggle('safe', b.f99 <= 15);
+    };
+    simBtns.forEach((btn, i) => btn.addEventListener('click', () => {
+      sp = i; simBtns.forEach((o, j) => o.setAttribute('aria-checked', i === j)); sim();
+    }));
+    simPct.addEventListener('input', sim);
+    sim();
+  }
+
+  /* scene cuts: reveal on scroll */
+  const cuts = document.querySelectorAll('.cut');
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.28 });
+    cuts.forEach(c => io.observe(c));
+  } else cuts.forEach(c => c.classList.add('in'));
+
+  /* motion video: pause background music while the narrated video plays */
+  const mv = $('#motionVideo');
+  if (mv) mv.addEventListener('play', () => { const bb = $('#bgmBtn'); if (bb && bb.classList.contains('is-on')) bb.click(); });
+
   /* ---------- report reader ---------- */
-  const PAGES = Array.from({ length: 17 }, (_, i) => `assets/pages/p-${String(i + 1).padStart(2, '0')}.jpg`);
+  const PAGES = Array.from({ length: 26 }, (_, i) => `assets/pages/p-${String(i + 1).padStart(2, '0')}.jpg`);
   let pg = 0;
   const pgImg = $('#pgImg'), thumbs = $('#thumbs');
   thumbs.innerHTML = PAGES.map((p, i) => `<button aria-label="${i + 1}쪽" ${i === 0 ? 'aria-current="true"' : ''}><img src="${p}" alt="" loading="lazy"></button>`).join('');

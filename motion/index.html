@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>분석결과 설명 모션 · SLA가 무너지는 조건</title>
-<meta name="description" content="쿠팡 FC 인력계획 SLA 붕괴 조건 분석결과를 66초 모션으로 설명합니다.">
+<meta name="description" content="쿠팡 FC 인력계획 SLA 붕괴 조건 분석결과를 목소리 해설이 있는 66초 모션으로 설명합니다.">
 <style>
 @font-face{font-family:"Plex KR";font-weight:400;src:url(fonts/ibm-plex-sans-kr-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+2190-21FF,U+2212}
 @font-face{font-family:"Plex KR";font-weight:700;src:url(fonts/ibm-plex-sans-kr-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+2190-21FF,U+2212}
@@ -27,7 +27,7 @@ body{display:flex;flex-direction:column;align-items:center;justify-content:cente
 .red{color:#ff8a7d}
 .blue{color:#9fc0ef}
 #cap{left:160px;right:160px;bottom:58px;text-align:center;font-size:34px;line-height:1.45;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.6);min-height:100px;display:flex;align-items:flex-end;justify-content:center}
-#cap span{background:rgba(8,15,28,.72);padding:10px 24px;border-radius:8px}
+#cap span{background:rgba(8,15,28,.72);padding:10px 24px;border-radius:8px;word-break:keep-all;max-width:1500px;display:inline-block}
 #foot{left:64px;top:44px;font-size:22px;color:var(--muted)}
 #pg{right:64px;top:44px;font-size:22px;color:var(--muted)}
 #bar{left:0;bottom:0;height:6px;background:var(--miss)}
@@ -127,27 +127,27 @@ body.cap #wrap{width:1920px;border-radius:0;box-shadow:none}
   <span id="jumps"></span>
   <span class="sep"></span>
   <label>속도 <select id="speed"><option value="0.9">0.9×</option><option value="1" selected>1.0×</option><option value="1.15">1.15×</option><option value="1.3">1.3×</option></select></label>
-  <button id="voice" aria-pressed="false">음성 내레이션</button>
+  <button id="voice" aria-pressed="true">소리 켜짐</button>
   <a href="../">← 보고서 사이트</a>
 </div>
-<p class="hint">스페이스: 재생/일시정지 · ←→: 5초 이동 · 데이터는 PBL 문제집이 제공한 가상 데이터입니다.</p>
+<p class="hint">목소리 해설과 배경음악이 함께 나옵니다 · 스페이스: 재생/일시정지 · ←→: 5초 이동 · 데이터는 PBL 문제집이 제공한 가상 데이터입니다.</p>
 
 <script>
 (() => {
 const T = 66;
 const SC = [
   { id: 's1', a: 0,  b: 9,  name: '질문',
-    cap: '물류센터 5곳의 546일, 하루 기록 2,730개를 분석했습니다. 출고 약속이 무너지는 날의 공통점은 무엇일까요?' },
+    cap: '물류센터 5곳에서 쌓인 하루 기록 2,730개. 출고 약속이 무너지는 날에는 어떤 공통점이 있을까요?' },
   { id: 's2', a: 9,  b: 19, name: '부하율',
-    cap: '핵심 지표는 직접 만든 부하율입니다. 1을 넘으면 출근한 사람이 처리할 수 있는 양보다 일이 많다는 뜻입니다.' },
+    cap: '핵심 지표는 부하율입니다. 부하율이 1을 넘으면, 출근한 인원이 처리할 수 있는 양보다 일이 더 많다는 뜻입니다.' },
   { id: 's3', a: 19, b: 31, name: '물량과 인원',
-    cap: '프로모션 때 물량은 1.42배 늘지만 인원은 1.16배에 그칩니다. 명절과 겹친 25일은 물량 1.88배, 평균 SLA 80%였습니다.' },
+    cap: '프로모션 때 물량은 1.42배 늘지만, 인원은 1.16배에 그칩니다. 명절과 겹친 날은 출고율이 80%까지 떨어졌습니다.' },
   { id: 's4', a: 31, b: 44, name: '부하율 1.2',
-    cap: '부하율 순서로 세우면 1.2를 넘는 순간 미달 비율이 14.1%에서 52.9%, 93.3%로 뛰고, 평균 SLA는 90.53%로 떨어집니다.' },
+    cap: '하루하루를 부하율 순서로 세워 보면, 1.2를 넘는 순간 미달 비율이 14%에서 53%, 93%로 치솟습니다.' },
   { id: 's5', a: 44, b: 55, name: '붕괴 조건',
-    cap: '부하율 1.29 초과에 평균 근속 14개월 이하인 날은 97.6%가 미달. 부하율을 지켜도 결근율이 10.7%를 넘으면 35%가 미달입니다.' },
+    cap: '부하율이 높고 근속이 짧은 날은 97.6%가 미달입니다. 결근율이 10.7%를 넘으면, 세 번 중 한 번은 무너집니다.' },
   { id: 's6', a: 55, b: 66, name: '제언',
-    cap: '그래서 부하율 1.2 상한, 결근 버퍼, 숙련 인력 배치, 피크 탄력 운영을 제안합니다.' }
+    cap: '그래서 네 가지를 제안합니다. 부하율 1.2 상한, 결근 버퍼, 숙련 인력 배치, 그리고 피크 탄력 운영입니다.' }
 ];
 const $ = s => document.querySelector(s);
 const cl = x => Math.max(0, Math.min(1, x));
@@ -420,22 +420,21 @@ new ResizeObserver(fit).observe(wrap); fit();
 /* ---------- 재생 ---------- */
 const cap = new URLSearchParams(location.search).has('capture');
 if (cap) document.body.classList.add('cap');
-let t = 0, playing = false, last = 0, speed = 1, lastScene = -1, voiceOn = false;
+let t = 0, playing = false, last = 0, speed = 1, lastScene = -1;
 const playBtn = $('#play'), seek = $('#seek'), timeEl = $('#time');
 const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
-const synth = window.speechSynthesis;
-const koVoice = () => (synth && synth.getVoices().find(v => /^ko/i.test(v.lang))) || null;
-function speak(i) {
-  if (!synth || !voiceOn) return;
-  synth.cancel();
-  const u = new SpeechSynthesisUtterance(SC[i].cap);
-  u.lang = 'ko-KR'; const v = koVoice(); if (v) u.voice = v; u.rate = 1.08 * speed;
-  synth.speak(u);
+const snd = new Audio('soundtrack.mp3'); snd.preload = 'auto';
+let soundOn = true;
+function syncSound(force) {
+  if (!soundOn || !playing) { snd.pause(); return; }
+  snd.playbackRate = speed;
+  if (force || Math.abs(snd.currentTime - t) > 0.25) snd.currentTime = Math.min(t, T - 0.05);
+  if (snd.paused) snd.play().catch(() => {});
 }
 function update() {
   const sc = render(t);
   seek.value = t; timeEl.textContent = `${fmt(t)} / ${fmt(T)}`;
-  if (sc !== lastScene) { lastScene = sc; if (playing) speak(sc); }
+  if (sc !== lastScene) { lastScene = sc; }
   document.querySelectorAll('#jumps button').forEach((b, i) => b.setAttribute('aria-pressed', i === sc));
 }
 function loop(now) {
@@ -448,22 +447,21 @@ function loop(now) {
 function setPlay(on) {
   playing = on; playBtn.textContent = on ? '일시정지' : '재생'; playBtn.setAttribute('aria-pressed', on);
   if (on) { if (t >= T) t = 0; last = performance.now(); lastScene = -1; requestAnimationFrame(loop); }
-  else if (synth) synth.cancel();
+  syncSound(true);
 }
 if (!cap) {
   playBtn.onclick = () => setPlay(!playing);
-  $('#restart').onclick = () => { t = 0; lastScene = -1; update(); setPlay(true); };
-  seek.oninput = () => { t = +seek.value; lastScene = -1; update(); };
-  $('#speed').onchange = e => { speed = +e.target.value; };
-  $('#voice').onclick = e => { voiceOn = !voiceOn; e.target.setAttribute('aria-pressed', voiceOn); if (!voiceOn && synth) synth.cancel(); else if (playing) speak(lastScene); };
-  if (!synth) $('#voice').hidden = true;
+  $('#restart').onclick = () => { t = 0; lastScene = -1; update(); setPlay(true); syncSound(true); };
+  seek.oninput = () => { t = +seek.value; lastScene = -1; update(); syncSound(true); };
+  $('#speed').onchange = e => { speed = +e.target.value; syncSound(false); };
+  $('#voice').onclick = e => { soundOn = !soundOn; e.target.setAttribute('aria-pressed', soundOn); e.target.textContent = soundOn ? '소리 켜짐' : '소리 꺼짐'; syncSound(true); };
   const jumps = $('#jumps');
-  SC.forEach((s, i) => { const b = document.createElement('button'); b.textContent = `${i + 1} ${s.name}`; b.onclick = () => { t = s.a; lastScene = -1; update(); if (playing) speak(i); }; jumps.appendChild(b); });
+  SC.forEach((s, i) => { const b = document.createElement('button'); b.textContent = `${i + 1} ${s.name}`; b.onclick = () => { t = s.a; lastScene = -1; update(); syncSound(true); }; jumps.appendChild(b); });
   document.addEventListener('keydown', e => {
     if (e.target.tagName === 'SELECT' || e.target.tagName === 'INPUT') return;
     if (e.code === 'Space') { e.preventDefault(); setPlay(!playing); }
-    if (e.key === 'ArrowRight') { t = Math.min(T, t + 5); lastScene = -1; update(); }
-    if (e.key === 'ArrowLeft') { t = Math.max(0, t - 5); lastScene = -1; update(); }
+    if (e.key === 'ArrowRight') { t = Math.min(T, t + 5); lastScene = -1; update(); syncSound(true); }
+    if (e.key === 'ArrowLeft') { t = Math.max(0, t - 5); lastScene = -1; update(); syncSound(true); }
   });
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) { t = 0; }
 }
