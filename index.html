@@ -41,8 +41,8 @@
     <a href="#ai">AI 활용</a>
     <a href="#report">보고서 원문</a>
     <a href="#motion">모션</a>
+    <a href="#works">지난 작업</a>
     <a href="ebook/" class="toc-ebook">전자책</a>
-    <a href="works/" class="toc-ebook toc-works">작업 아카이브</a>
   </nav>
   <button class="bgm-btn" id="bgmBtn" type="button" aria-pressed="false" aria-label="배경음악 켜기" title="배경음악">
     <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="bgm-label">음악 켜기</span>
@@ -679,6 +679,7 @@
             <li><b>분석결과 모션</b>(기말과제 요건을 보여 주며) 이게 내 기말고사 과제야. 빠진 부분을 채워줘.</li>
             <li><b>고도화</b>기말 대체 과제라 다른 사람보다 훨씬 잘해야 돼. 보완할 부분을 전부 말해 보고, 전부 다 고도화되게 해줘.</li>
             <li><b>첫인상 개선</b>그냥 다 밋밋해. 만점 못 받을 거 같아. (시안 3개 중 3D와 영화식 스크롤을 섞는 안 선택)</li>
+            <li><b>지난 작업</b>메인은 이번 기말과제로 두고, 마지막에 지금까지 한 작업을 볼 수 있게 해줘.</li>
           </ol>
           <h4>AI 결과물</h4>
           <ul>
@@ -771,19 +772,22 @@
     <div class="gallery" id="gallery"></div>
   </div>
 </section>
-<section class="works-band" aria-label="이번 학기의 다른 작업">
+<!-- WORKS -->
+<section class="sec alt" id="works">
   <div class="wrap">
-    <div class="wb-head">
-      <div><p class="wb-k">WORKS · 2026 FALL</p><h2>한 학기, 여섯 개의 장면</h2><p>이 분석 말고도 이번 학기에 AI와 함께 리서치 보고서, 모션 영상, 전자책을 만들었습니다.</p></div>
-      <a class="btn primary" href="works/">작업 아카이브 보기</a>
-    </div>
-    <ol class="wb-reel">
-      <li><a href="works/#w1"><img src="works/img/semi-cover.jpg" alt="" loading="lazy"><span><b>01</b>이번엔 다를까?</span></a></li>
-      <li><a href="works/#w2"><img src="works/img/hbm-motion.jpg" alt="" loading="lazy"><span><b>02</b>AI 붐, 왜 메모리일까?</span></a></li>
-      <li><a href="works/#w3"><img src="works/img/biz-promo.jpg" alt="" loading="lazy"><span><b>03</b>경영학과 홍보 영상</span></a></li>
-      <li><a href="works/#w4"><img src="works/img/ebook-thumb.jpg" alt="" loading="lazy"><span><b>04</b>HBM 투자 취급설명서</span></a></li>
-      <li><a href="works/#w6"><img src="works/img/nano.jpg" alt="" loading="lazy"><span><b>06</b>PLGA 코어에 EGCG를</span></a></li>
-    </ol>
+    <header class="sec-head">
+      <span class="chap">이번 학기의 다른 작업</span>
+      <h2>2026년 2학기, AI로 만든 것들</h2>
+      <p class="sec-lede">이 보고서 말고도 AI 스마트워크 수업에서 리서치 보고서, 모션 영상, 전자책을 만들었습니다. 누르면 새 창에서 열립니다.</p>
+    </header>
+    <ul class="works">
+      <li><a href="works/docs/semi-report.pdf" target="_blank" rel="noopener"><img src="works/img/semi-cover.jpg" alt="" loading="lazy"><span class="wk-k">중간고사 리서치 보고서 · PDF</span><b>이번엔 다를까? 반도체 사이클 분석</b></a></li>
+      <li><a href="works/media/hbm-motion.html" target="_blank" rel="noopener"><img src="works/img/hbm-motion.jpg" alt="" loading="lazy"><span class="wk-k">30초 모션 · HTML</span><b>AI 붐, 왜 메모리일까?</b></a></li>
+      <li><a href="works/ebook-hbm/" target="_blank" rel="noopener"><img src="works/img/ebook-thumb.jpg" alt="" loading="lazy"><span class="wk-k">전자책 · 20쪽</span><b>HBM 투자 취급설명서</b></a></li>
+      <li><a href="works/media/biz-promo.mp4" target="_blank" rel="noopener"><img src="works/img/biz-promo.jpg" alt="" loading="lazy"><span class="wk-k">홍보 영상 · MP4</span><b>한림대 경영학과 홍보 영상</b></a></li>
+      <li><a href="works/media/nano.mp4" target="_blank" rel="noopener"><img src="works/img/nano.jpg" alt="" loading="lazy"><span class="wk-k">정밀나노의학 발표 모션 · MP4</span><b>PLGA 코어에 EGCG를 가두다</b></a></li>
+      <li><a href="https://wnsghd0718.github.io/public_html/" target="_blank" rel="noopener"><img src="works/img/portfolio-og.jpg" alt="" loading="lazy"><span class="wk-k">포트폴리오 웹사이트</span><b>박준홍 포트폴리오</b></a></li>
+    </ul>
   </div>
 </section>
 </main>
