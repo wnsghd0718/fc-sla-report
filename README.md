@@ -7,4 +7,4 @@
 - 분석: Python(pandas, matplotlib, scikit-learn), Antigravity / 보고서: Claude, Gemini / 표지·분석결과 모션(HTML, MP4): 생성형 AI(Claude) 제작
 - 데이터: PBL 문제집이 제공한 가상 데이터이며 실제 쿠팡 실적이 아닙니다.
 
-구성: `index.html`, `css/style.css`, `js/main.js`, `assets/`(그림 12장, 보고서 13쪽 이미지, PDF)
+구성: `index.html`, `css/style.css`, `js/main.js`, `assets/`(그림 12장, 보고서 17쪽 이미지, PDF)

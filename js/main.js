@@ -474,7 +474,7 @@
   calc();
 
   /* ---------- report reader ---------- */
-  const PAGES = Array.from({ length: 13 }, (_, i) => `assets/pages/p-${String(i + 1).padStart(2, '0')}.jpg`);
+  const PAGES = Array.from({ length: 17 }, (_, i) => `assets/pages/p-${String(i + 1).padStart(2, '0')}.jpg`);
   let pg = 0;
   const pgImg = $('#pgImg'), thumbs = $('#thumbs');
   thumbs.innerHTML = PAGES.map((p, i) => `<button aria-label="${i + 1}쪽" ${i === 0 ? 'aria-current="true"' : ''}><img src="${p}" alt="" loading="lazy"></button>`).join('');
