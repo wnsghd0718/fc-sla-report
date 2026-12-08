@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>분석결과 설명 모션 · SLA가 무너지는 조건</title>
+<meta name="description" content="쿠팡 FC 인력계획 SLA 붕괴 조건 분석결과를 66초 모션으로 설명합니다.">
+<style>
+@font-face{font-family:"Plex KR";font-weight:400;src:url(fonts/ibm-plex-sans-kr-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+2190-21FF,U+2212}
+@font-face{font-family:"Plex KR";font-weight:700;src:url(fonts/ibm-plex-sans-kr-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+2190-21FF,U+2212}
+@font-face{font-family:"Plex KR";font-weight:400;src:url(fonts/ibm-plex-sans-kr-korean-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Plex KR";font-weight:700;src:url(fonts/ibm-plex-sans-kr-korean-700-normal.woff2) format("woff2")}
+:root{--navy:#0f1b30;--navy2:#16253f;--deep:#0a1322;--ink:#e3e9f3;--muted:#8f9db5;--ok:#4a7cc0;--miss:#e8964a;--bad:#d9483b;--line:#2a3a58}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--deep);color:var(--ink);font-family:"Plex KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px}
+#wrap{width:min(100%,calc((100vh - 120px)*16/9));aspect-ratio:16/9;position:relative;overflow:hidden;border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+#stage{width:1920px;height:1080px;position:absolute;left:0;top:0;transform-origin:0 0;background:radial-gradient(1200px 700px at 78% 18%,#1a2c4d 0%,var(--navy) 55%,var(--deep) 100%);overflow:hidden}
+.abs{position:absolute}
+.lab{font-size:26px;color:var(--miss);font-weight:700;letter-spacing:.02em}
+.h1{font-size:76px;font-weight:700;line-height:1.15;color:#fff}
+.h2{font-size:54px;font-weight:700;line-height:1.2;color:#fff}
+.body{font-size:32px;line-height:1.5;color:var(--ink)}
+.mut{color:var(--muted)}
+.num{font-variant-numeric:tabular-nums}
+.cu{color:var(--miss)}
+.red{color:#ff8a7d}
+.blue{color:#9fc0ef}
+#cap{left:160px;right:160px;bottom:58px;text-align:center;font-size:34px;line-height:1.45;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.6);min-height:100px;display:flex;align-items:flex-end;justify-content:center}
+#cap span{background:rgba(8,15,28,.72);padding:10px 24px;border-radius:8px}
+#foot{left:64px;top:44px;font-size:22px;color:var(--muted)}
+#pg{right:64px;top:44px;font-size:22px;color:var(--muted)}
+#bar{left:0;bottom:0;height:6px;background:var(--miss)}
+.scene{position:absolute;inset:0;opacity:0;will-change:opacity}
+canvas{position:absolute}
+.card{position:absolute;background:var(--navy2);border:1px solid var(--line);border-radius:14px}
+#ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;font-size:15px}
+#ctrl button,#ctrl select{background:#16253f;color:#e3e9f3;border:1px solid #2a3a58;border-radius:8px;padding:8px 14px;font:inherit;cursor:pointer}
+#ctrl button[aria-pressed=true]{border-color:#e8964a;color:#e8964a}
+#ctrl button:focus-visible,#ctrl select:focus-visible{outline:2px solid #e8964a;outline-offset:2px}
+#ctrl .sep{width:1px;height:24px;background:#2a3a58;margin:0 4px}
+#ctrl a{color:#9aa8bf;text-decoration:none;margin-left:6px}
+#time{color:#9aa8bf;min-width:92px;text-align:center}
+#seek{width:min(560px,90vw);accent-color:#e8964a}
+body.cap #ctrl,body.cap .hint{display:none}
+body.cap{padding:0;display:block;background:var(--deep)}
+body.cap #wrap{width:1920px;border-radius:0;box-shadow:none}
+.hint{font-size:13px;color:#8f9db5}
+@media (prefers-reduced-motion:reduce){#bar{transition:none}}
+</style>
+</head>
+<body>
+<div id="wrap" aria-label="분석결과 설명 모션 화면">
+<div id="stage">
+  <div class="abs" id="foot">쿠팡 FC 인력계획 · 분석결과 설명</div>
+  <div class="abs num" id="pg"></div>
+
+  <!-- 장면 1 -->
+  <section class="scene" id="s1" aria-label="장면 1 질문과 데이터">
+    <div class="abs lab" style="left:160px;top:200px" data-in="0.2">PBL 문제 1 · FC 인력계획</div>
+    <div class="abs h1" style="left:160px;top:250px" data-in="0.5">출고 약속이 무너지는 날에는<br>어떤 공통점이 있을까?</div>
+    <div class="abs" style="left:160px;top:540px" data-in="2.2">
+      <div class="num" style="font-size:150px;font-weight:700;color:#fff;line-height:1"><span id="cnt">0</span><span style="font-size:60px;color:var(--muted)"> 일</span></div>
+      <div class="body mut" style="margin-top:14px">물류센터 5곳 × 546일 (2025.1 ~ 2026.6)</div>
+    </div>
+    <canvas id="dots" width="560" height="640" style="left:1260px;top:250px;width:560px;height:640px"></canvas>
+  </section>
+
+  <!-- 장면 2 -->
+  <section class="scene" id="s2" aria-label="장면 2 부하율 정의">
+    <div class="abs lab" style="left:160px;top:170px">분석의 핵심 지표</div>
+    <div class="abs h2" style="left:160px;top:215px">부하율 = 그날 물량 ÷ 처리할 수 있는 양</div>
+    <div class="abs" style="left:160px;top:345px;display:flex;gap:22px;align-items:center" data-in="1.0">
+      <div class="card" style="position:relative;padding:26px 34px"><div class="body mut" style="font-size:24px">그날 물량</div><div style="font-size:48px;font-weight:700">주문량</div></div>
+      <div style="font-size:60px;color:var(--muted)">÷</div>
+      <div class="card" style="position:relative;padding:26px 34px"><div class="body mut" style="font-size:24px">처리할 수 있는 양</div><div style="font-size:48px;font-weight:700">출근 인원 × 38건 × 8시간</div></div>
+    </div>
+    <svg class="abs" id="gauge" style="left:160px;top:560px" width="1600" height="260" viewBox="0 0 1600 260"></svg>
+    <div class="abs body" style="left:160px;top:830px" data-in="5.0">1을 넘으면 <b class="cu">사람이 처리할 수 있는 양보다 일이 많은 날</b>입니다.</div>
+  </section>
+
+  <!-- 장면 3 -->
+  <section class="scene" id="s3" aria-label="장면 3 물량과 인원 격차">
+    <div class="abs lab" style="left:160px;top:150px">기간유형별 비교 · 평상시 = 1.00배</div>
+    <div class="abs h2" style="left:160px;top:195px">프로모션 때 물량 <span class="cu num">1.42배</span>, 인원은 <span class="blue num">1.16배</span></div>
+    <svg class="abs" id="bars" style="left:160px;top:310px" width="1600" height="560" viewBox="0 0 1600 560"></svg>
+  </section>
+
+  <!-- 장면 4 -->
+  <section class="scene" id="s4" aria-label="장면 4 부하율 1.2">
+    <div class="abs lab" style="left:160px;top:140px">2,730일을 부하율 순서로 세운 그림 · 한 칸 = 센터 하나의 하루</div>
+    <div class="abs h2" style="left:160px;top:185px">부하율 <span class="cu">1.2</span>를 넘는 순간, 색이 바뀝니다</div>
+    <canvas id="strip" width="1600" height="560" style="left:160px;top:310px;width:1600px;height:560px"></canvas>
+    <div class="abs" id="slaBox" style="left:1180px;top:120px;text-align:right">
+      <div class="body mut" style="font-size:24px">평균 SLA</div>
+      <div class="num" style="font-size:64px;font-weight:700"><span class="blue">99.58%</span> <span class="mut">→</span> <span class="red" id="sla2">99.58%</span></div>
+      <div class="body mut" style="font-size:22px">부하율 1.2 이하 → 초과(352일)</div>
+    </div>
+  </section>
+
+  <!-- 장면 5 -->
+  <section class="scene" id="s5" aria-label="장면 5 붕괴 조건">
+    <div class="abs lab" style="left:160px;top:150px">의사결정나무가 찾은 붕괴 조건 · 99% 미달 비율</div>
+    <div class="abs h2" style="left:160px;top:195px">과부하에 숙련도까지 낮으면 <span class="red num">97.6%</span>가 미달</div>
+    <svg class="abs" id="rules" style="left:160px;top:320px" width="1600" height="520" viewBox="0 0 1600 520"></svg>
+  </section>
+
+  <!-- 장면 6 -->
+  <section class="scene" id="s6" aria-label="장면 6 제언과 결론">
+    <div class="abs lab" style="left:160px;top:150px">인력계획에 옮길 네 가지 기준</div>
+    <div id="recs"></div>
+    <div class="abs h1" id="concl" style="left:160px;top:720px;font-size:66px">부하율은 <span class="cu">1.2</span> 아래로,<br>결근과 숙련도는 그다음에.</div>
+  </section>
+
+  <div class="abs" id="cap" aria-live="polite"><span id="capt"></span></div>
+  <div class="abs" id="bar"></div>
+</div>
+</div>
+
+<div id="ctrl" role="group" aria-label="재생 조절">
+  <button id="play" aria-pressed="false">재생</button>
+  <button id="restart">처음부터</button>
+  <span class="sep"></span>
+  <input type="range" id="seek" min="0" max="66" step="0.05" value="0" aria-label="재생 위치">
+  <span id="time" class="num">0:00 / 1:06</span>
+  <span class="sep"></span>
+  <span id="jumps"></span>
+  <span class="sep"></span>
+  <label>속도 <select id="speed"><option value="0.9">0.9×</option><option value="1" selected>1.0×</option><option value="1.15">1.15×</option><option value="1.3">1.3×</option></select></label>
+  <button id="voice" aria-pressed="false">음성 내레이션</button>
+  <a href="../">← 보고서 사이트</a>
+</div>
+<p class="hint">스페이스: 재생/일시정지 · ←→: 5초 이동 · 데이터는 PBL 문제집이 제공한 가상 데이터입니다.</p>
+
+<script>
+(() => {
+const T = 66;
+const SC = [
+  { id: 's1', a: 0,  b: 9,  name: '질문',
+    cap: '물류센터 5곳의 546일, 하루 기록 2,730개를 분석했습니다. 출고 약속이 무너지는 날의 공통점은 무엇일까요?' },
+  { id: 's2', a: 9,  b: 19, name: '부하율',
+    cap: '핵심 지표는 직접 만든 부하율입니다. 1을 넘으면 출근한 사람이 처리할 수 있는 양보다 일이 많다는 뜻입니다.' },
+  { id: 's3', a: 19, b: 31, name: '물량과 인원',
+    cap: '프로모션 때 물량은 1.42배 늘지만 인원은 1.16배에 그칩니다. 명절과 겹친 25일은 물량 1.88배, 평균 SLA 80%였습니다.' },
+  { id: 's4', a: 31, b: 44, name: '부하율 1.2',
+    cap: '부하율 순서로 세우면 1.2를 넘는 순간 미달 비율이 14.1%에서 52.9%, 93.3%로 뛰고, 평균 SLA는 90.53%로 떨어집니다.' },
+  { id: 's5', a: 44, b: 55, name: '붕괴 조건',
+    cap: '부하율 1.29 초과에 평균 근속 14개월 이하인 날은 97.6%가 미달. 부하율을 지켜도 결근율이 10.7%를 넘으면 35%가 미달입니다.' },
+  { id: 's6', a: 55, b: 66, name: '제언',
+    cap: '그래서 부하율 1.2 상한, 결근 버퍼, 숙련 인력 배치, 피크 탄력 운영을 제안합니다.' }
+];
+const $ = s => document.querySelector(s);
+const cl = x => Math.max(0, Math.min(1, x));
+const seg = (t, a, b) => cl((t - a) / (b - a));
+const eo = x => 1 - Math.pow(1 - x, 3);
+const eio = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, at, p) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (p) p.appendChild(e); return e; };
+const C = { ok: '#4a7cc0', miss: '#e8964a', bad: '#d9483b', mut: '#8f9db5', line: '#2a3a58', ink: '#e3e9f3' };
+
+/* ---------- 장면 1: 점 2,730개 ---------- */
+const dc = $('#dots').getContext('2d');
+const DCOL = 50, DS = 11;
+function drawDots(p) {
+  dc.clearRect(0, 0, 560, 640);
+  const n = Math.round(2730 * p);
+  for (let i = 0; i < n; i++) {
+    const c = i % DCOL, r = Math.floor(i / DCOL);
+    dc.fillStyle = C.ok; dc.globalAlpha = .85;
+    dc.fillRect(2 + c * DS, 2 + r * 11.6, 8, 8);
+  }
+  dc.globalAlpha = 1;
+}
+
+/* ---------- 장면 2: 게이지 ---------- */
+const g = $('#gauge');
+const gx = v => 40 + (v - 0.8) / 0.8 * 1520;
+el('rect', { x: 40, y: 120, width: 1520, height: 24, rx: 12, fill: '#1c2d4b' }, g);
+const gOk = el('rect', { x: 40, y: 120, width: gx(1.0) - 40, height: 24, rx: 12, fill: C.ok, opacity: .9 }, g);
+const gBad = el('rect', { x: gx(1.0), y: 120, width: 0, height: 24, fill: C.bad, opacity: .9 }, g);
+[0.8, 1.0, 1.2, 1.4, 1.6].forEach(v => {
+  el('line', { x1: gx(v), x2: gx(v), y1: 150, y2: 166, stroke: C.mut, 'stroke-width': 2 }, g);
+  const t = el('text', { x: gx(v), y: 200, 'text-anchor': 'middle', fill: v === 1.0 ? '#fff' : C.mut, 'font-size': 28, 'font-weight': v === 1.0 ? 700 : 400 }, g); t.textContent = v.toFixed(1);
+});
+const nd = el('g', {}, g);
+el('polygon', { points: '-16,0 16,0 0,26', fill: '#fff' }, nd);
+const ndt = el('text', { x: 0, y: -16, 'text-anchor': 'middle', fill: '#fff', 'font-size': 40, 'font-weight': 700 }, nd);
+const gNote = el('text', { x: gx(1.0) + 20, y: 250, fill: C.miss, 'font-size': 26 }, g); gNote.textContent = '1.0 = 딱 맞게 처리할 수 있는 양';
+
+/* ---------- 장면 3: 기간유형 막대 ---------- */
+const PER = [
+  { name: '평상시', n: '2,360일', vol: 1.00, ppl: 1.00, sla: '99.57%' },
+  { name: '명절', n: '75일', vol: 1.32, ppl: 1.05, sla: '94.78%' },
+  { name: '프로모션', n: '270일', vol: 1.42, ppl: 1.16, sla: '91.06%' },
+  { name: '프로모션+명절', n: '25일', vol: 1.88, ppl: 1.24, sla: '80.00%' }
+];
+const bs = $('#bars');
+const bx = v => 330 + v / 2.0 * 1050;
+const defs = el('defs', {}, bs);
+const pat = el('pattern', { id: 'hatch', width: 10, height: 10, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, defs);
+el('rect', { width: 10, height: 10, fill: 'rgba(232,150,74,.12)' }, pat);
+el('line', { x1: 0, y1: 0, x2: 0, y2: 10, stroke: C.miss, 'stroke-width': 3 }, pat);
+el('line', { x1: bx(1), x2: bx(1), y1: 0, y2: 540, stroke: C.mut, 'stroke-dasharray': '6 8', 'stroke-width': 2 }, bs);
+const bRows = PER.map((d, i) => {
+  const y = 20 + i * 130;
+  const r = { d, y };
+  r.name = el('text', { x: 0, y: y + 44, fill: '#fff', 'font-size': 32, 'font-weight': 700 }, bs); r.name.textContent = d.name;
+  r.n = el('text', { x: 0, y: y + 80, fill: C.mut, 'font-size': 24 }, bs); r.n.textContent = d.n;
+  r.vol = el('rect', { x: 330, y: y + 6, height: 44, width: 0, rx: 4, fill: C.miss }, bs);
+  r.gap = el('rect', { x: 330, y: y + 56, height: 44, width: 0, fill: 'url(#hatch)' }, bs);
+  r.ppl = el('rect', { x: 330, y: y + 56, height: 44, width: 0, rx: 4, fill: C.ok }, bs);
+  r.vt = el('text', { x: 0, y: y + 40, fill: '#fff', 'font-size': 28, 'font-weight': 700 }, bs);
+  r.pt = el('text', { x: 0, y: y + 90, fill: '#cfe0f7', 'font-size': 28, 'font-weight': 700 }, bs);
+  r.sla = el('text', { x: 1600, y: y + 66, 'text-anchor': 'end', fill: '#fff', 'font-size': 34, 'font-weight': 700 }, bs);
+  r.slal = el('text', { x: 1600, y: y + 96, 'text-anchor': 'end', fill: C.mut, 'font-size': 20 }, bs); r.slal.textContent = '평균 SLA';
+  return r;
+});
+const lg = el('g', { transform: 'translate(330,555)' }, bs);
+[['물량 배수', C.miss], ['계획 인원 배수', C.ok], ['인원이 못 따라간 몫', 'url(#hatch)']].forEach(([t, c], i) => {
+  el('rect', { x: i * 330, y: -18, width: 22, height: 22, fill: c, rx: 3 }, lg);
+  const tx = el('text', { x: i * 330 + 32, y: 0, fill: C.mut, 'font-size': 22 }, lg); tx.textContent = t;
+});
+
+/* ---------- 장면 4: 2,730칸 띠 ---------- */
+const BIN = [
+  { key: '~1.0', n: 638, f99: 8.8, f95: 0.0 },
+  { key: '1.0~1.1', n: 1443, f99: 8.5, f95: 0.1 },
+  { key: '1.1~1.2', n: 297, f99: 14.1, f95: 3.4 },
+  { key: '1.2~1.3', n: 172, f99: 52.9, f95: 36.0 },
+  { key: '1.3~', n: 180, f99: 93.3, f95: 86.1 }
+];
+const sc = $('#strip').getContext('2d');
+const ROWS = 30, CS = 14, GAP = 30, BASE = 500;
+let cx0 = 20; const cols = [];
+BIN.forEach((b, bi) => {
+  const nc = Math.ceil(b.n / ROWS);
+  const nBad = Math.round(b.n * b.f95 / 100), nMiss = Math.round(b.n * (b.f99 - b.f95) / 100);
+  const cells = [];
+  for (let i = 0; i < b.n; i++) {
+    const col = Math.floor(i / ROWS), row = i % ROWS;
+    const fromTop = b.n - 1 - i;
+    const color = fromTop < nBad ? C.bad : fromTop < nBad + nMiss ? C.miss : C.ok;
+    cells.push({ x: cx0 + col * CS, y: BASE - (row + 1) * CS, color, col });
+  }
+  b.x0 = cx0; b.x1 = cx0 + nc * CS; b.cells = cells; b.nc = nc;
+  cx0 = b.x1 + (bi >= 1 ? 80 : GAP);
+});
+const totalCols = BIN.reduce((s, b) => s + b.nc, 0);
+const lineX = BIN[3].x0 - 40;
+function drawStrip(t) {
+  sc.clearRect(0, 0, 1600, 560);
+  const reveal = eio(seg(t, 0.4, 5.0)) * totalCols;
+  let before = 0;
+  BIN.forEach(b => {
+    for (const c of b.cells) {
+      const k = before + c.col;
+      const a = cl(reveal - k);
+      if (a <= 0) continue;
+      sc.globalAlpha = a;
+      sc.fillStyle = c.color;
+      sc.fillRect(c.x, c.y, CS - 3, CS - 3);
+    }
+    before += b.nc;
+  });
+  sc.globalAlpha = 1;
+  const la = seg(t, 5.2, 6.0);
+  if (la > 0) {
+    sc.globalAlpha = la; sc.strokeStyle = '#fff'; sc.setLineDash([8, 8]); sc.lineWidth = 3;
+    sc.beginPath(); sc.moveTo(lineX, 34); sc.lineTo(lineX, BASE + 10); sc.stroke(); sc.setLineDash([]);
+    sc.fillStyle = C.miss; sc.font = '700 28px "Plex KR"'; sc.textAlign = 'center';
+    sc.fillText('부하율 1.2', lineX, 22);
+    sc.globalAlpha = 1;
+  }
+  sc.font = '400 24px "Plex KR"'; sc.textAlign = 'center';
+  BIN.forEach((b, i) => {
+    const mid = (b.x0 + b.x1) / 2;
+    const ka = seg(t, 1 + i * 0.8, 1.6 + i * 0.8);
+    sc.globalAlpha = ka; sc.fillStyle = C.mut; sc.fillText(b.key, mid, BASE + 42);
+    const pa = seg(t, 6.2 + i * 0.6, 6.8 + i * 0.6);
+    if (pa > 0) {
+      sc.globalAlpha = pa; sc.font = '700 ' + (i >= 3 ? 34 : 26) + 'px "Plex KR"';
+      sc.fillStyle = i >= 3 ? '#ff8a7d' : '#fff';
+      sc.fillText(b.f99.toFixed(1) + '%', mid, BASE - ROWS * CS - 14 - (1 - pa) * 10);
+      sc.font = '400 24px "Plex KR"';
+    }
+  });
+  sc.globalAlpha = seg(t, 6.2, 6.8); sc.fillStyle = C.mut; sc.textAlign = 'left'; sc.font = '400 20px "Plex KR"';
+  sc.fillText('숫자 = 구간별 SLA 99% 미달 비율', 640, 22);
+  [['99% 이상', C.ok], ['95~99% 목표 미달', C.miss], ['95% 미만 심각 붕괴', C.bad]].forEach(([s, c], i) => {
+    sc.fillStyle = c; sc.fillRect(20 + i * 200, 7, 18, 18); sc.fillStyle = C.mut; sc.fillText(s, 46 + i * 200, 22);
+  });
+  sc.globalAlpha = 1;
+}
+
+/* ---------- 장면 5: 붕괴 조건 ---------- */
+const RULE = [
+  { r: '부하율 > 1.292 · 평균 근속 ≤ 14개월', n: '165일', v: 97.6, c: C.bad },
+  { r: '부하율 > 1.292 · 평균 근속 > 14개월', n: '34일', v: 76.5, c: C.bad },
+  { r: '부하율 1.203~1.292 · 근속 ≤ 13개월', n: '103일', v: 56.3, c: C.miss },
+  { r: '부하율 ≤ 1.203 이어도 결근율 > 10.7%', n: '40일', v: 35.0, c: C.miss }
+];
+const rs = $('#rules');
+const rx = v => 700 + v / 100 * 800;
+const rRows = RULE.map((d, i) => {
+  const y = 10 + i * 112;
+  const o = { d };
+  o.g = el('g', {}, rs);
+  o.t = el('text', { x: 0, y: y + 38, fill: '#fff', 'font-size': 30, 'font-weight': 700 }, o.g); o.t.textContent = d.r;
+  o.n = el('text', { x: 0, y: y + 74, fill: C.mut, 'font-size': 22 }, o.g); o.n.textContent = d.n;
+  el('rect', { x: 700, y: y + 14, width: 800, height: 46, rx: 6, fill: '#1c2d4b' }, o.g);
+  o.bar = el('rect', { x: 700, y: y + 14, width: 0, height: 46, rx: 6, fill: d.c }, o.g);
+  o.v = el('text', { x: 1600, y: y + 50, 'text-anchor': 'end', fill: '#fff', 'font-size': 36, 'font-weight': 700 }, o.g);
+  return o;
+});
+const brk = el('g', {}, rs);
+const bt = el('text', { x: 700, y: 490, fill: C.miss, 'font-size': 28, 'font-weight': 700 }, brk);
+bt.textContent = '같은 과부하라도 근속이 길면 미달 비율이 21~28%p 낮음';
+
+/* ---------- 장면 6: 제언 ---------- */
+const RECS = [
+  ['부하율 상한제', '계획 인원 ≥ 예측 물량 ÷ (1.20 × 38 × 8)'],
+  ['결근 버퍼와 경보', '예상 결근율만큼 증원, 10.7% 넘으면 예비 인력'],
+  ['숙련 인력 배치', '부하 큰 날 근속 14개월 이상을 병목 공정에'],
+  ['피크 탄력 운영', '월요일(물량 1.28배)·이벤트 주간 시프트 확대']
+];
+const recWrap = $('#recs');
+const recEls = RECS.map((r, i) => {
+  const d = document.createElement('div');
+  d.className = 'card';
+  d.style.cssText = `left:${160 + (i % 2) * 810}px;top:${215 + Math.floor(i / 2) * 215}px;width:780px;height:190px;padding:30px 36px`;
+  d.innerHTML = `<div style="font-size:30px;color:#e8964a;font-weight:700">${i + 1}</div><div style="font-size:40px;font-weight:700;color:#fff;margin-top:4px">${r[0]}</div><div style="font-size:26px;color:#cfd8e6;margin-top:8px">${r[1]}</div>`;
+  recWrap.appendChild(d); return d;
+});
+
+/* ---------- render(t): 같은 t면 항상 같은 화면 ---------- */
+function fadeIn(node, t, at, dur = 0.7, dy = 24) {
+  const p = eo(seg(t, at, at + dur));
+  node.style.opacity = p; node.style.transform = `translateY(${(1 - p) * dy}px)`;
+}
+function render(t) {
+  t = Math.max(0, Math.min(T, t));
+  let cur = 0;
+  SC.forEach((s, i) => {
+    const node = document.getElementById(s.id);
+    const a = seg(t, s.a, s.a + 0.6) * (1 - (i === SC.length - 1 ? 0 : seg(t, s.b - 0.5, s.b)));
+    node.style.opacity = a;
+    node.style.visibility = a > 0 ? 'visible' : 'hidden';
+    if (t >= s.a && (t < s.b || i === SC.length - 1)) cur = i;
+  });
+  const s = SC[cur], lt = t - s.a;
+  document.querySelectorAll('#' + s.id + ' [data-in]').forEach(n => fadeIn(n, lt, +n.dataset.in));
+  if (cur === 0) {
+    const p = eio(seg(lt, 2.2, 7.0));
+    $('#cnt').textContent = Math.round(2730 * p).toLocaleString('ko-KR');
+    drawDots(p);
+  }
+  if (cur === 1) {
+    fadeIn(document.querySelector('#s2 .h2'), lt, 0.2);
+    const v = lt < 2.5 ? 0.8 : lt < 4.5 ? 0.8 + 0.2 * eio(seg(lt, 2.5, 4.5)) : lt < 6.5 ? 1.0 : 1.0 + 0.3 * eio(seg(lt, 6.5, 8.5));
+    nd.setAttribute('transform', `translate(${gx(v)},92)`);
+    ndt.textContent = v.toFixed(2);
+    gOk.setAttribute('width', gx(Math.min(v, 1.0)) - 40);
+    gBad.setAttribute('width', Math.max(0, gx(v) - gx(1.0)));
+    g.style.opacity = eo(seg(lt, 1.8, 2.4));
+    gNote.style.opacity = seg(lt, 4.5, 5.0);
+  }
+  if (cur === 2) {
+    fadeIn(document.querySelector('#s3 .h2'), lt, 0.2);
+    bRows.forEach((r, i) => {
+      const st = 1.0 + i * 1.6;
+      const pv = eo(seg(lt, st, st + 1.0)), pp = eo(seg(lt, st + 0.3, st + 1.3)), pg = seg(lt, st + 1.2, st + 1.6);
+      const wv = (bx(r.d.vol) - 330) * pv, wp = (bx(r.d.ppl) - 330) * pp;
+      r.vol.setAttribute('width', wv); r.ppl.setAttribute('width', wp);
+      r.gap.setAttribute('x', bx(r.d.ppl)); r.gap.setAttribute('width', Math.max(0, bx(r.d.vol) - bx(r.d.ppl)) * pg);
+      r.vt.setAttribute('x', 330 + wv + 14); r.vt.textContent = pv > 0 ? (1 + (r.d.vol - 1) * pv).toFixed(2) + '배' : '';
+      r.pt.setAttribute('x', 330 + Math.max(wp, (bx(r.d.vol) - 330) * pg) + 14); r.pt.textContent = pp > 0 ? (1 + (r.d.ppl - 1) * pp).toFixed(2) + '배' : '';
+      [r.name, r.n].forEach(n => n.style.opacity = seg(lt, st - 0.4, st));
+      r.sla.textContent = r.d.sla; r.sla.style.opacity = seg(lt, st + 1.2, st + 1.6); r.slal.style.opacity = r.sla.style.opacity;
+      r.sla.setAttribute('fill', i === 0 ? '#9fc0ef' : i === 3 ? '#ff8a7d' : '#fff');
+      const hl = i === 2 ? seg(lt, 8.4, 9.0) : 0;
+      r.name.setAttribute('fill', hl > 0.5 ? '#e8964a' : '#fff');
+    });
+  }
+  if (cur === 3) {
+    fadeIn(document.querySelector('#s4 .h2'), lt, 0.2);
+    drawStrip(lt);
+    const k = eio(seg(lt, 9.2, 11.2));
+    $('#sla2').textContent = (99.58 - (99.58 - 90.53) * k).toFixed(2) + '%';
+    fadeIn($('#slaBox'), lt, 8.8);
+  }
+  if (cur === 4) {
+    fadeIn(document.querySelector('#s5 .h2'), lt, 0.2);
+    rRows.forEach((o, i) => {
+      const st = 1.0 + i * 1.5;
+      o.g.style.opacity = seg(lt, st - 0.3, st + 0.2);
+      const p = eo(seg(lt, st, st + 1.2));
+      o.bar.setAttribute('width', 800 * o.d.v / 100 * p);
+      o.v.textContent = p > 0 ? (o.d.v * p).toFixed(1) + '%' : '';
+    });
+    brk.style.opacity = seg(lt, 7.6, 8.3);
+  }
+  if (cur === 5) {
+    fadeIn(document.querySelector('#s6 .lab'), lt, 0.1);
+    recEls.forEach((d, i) => fadeIn(d, lt, 0.6 + i * 0.9));
+    fadeIn($('#concl'), lt, 5.4, 0.9, 30);
+  }
+  $('#capt').textContent = s.cap;
+  $('#cap').style.opacity = seg(t, s.a + 0.2, s.a + 0.7) * (cur === SC.length - 1 ? 1 : 1 - seg(t, s.b - 0.4, s.b));
+  $('#pg').textContent = `${cur + 1} / ${SC.length}  ${s.name}`;
+  $('#bar').style.width = (t / T * 100) + '%';
+  return cur;
+}
+window.__render = render; window.__T = T;
+
+/* ---------- 화면 맞춤 ---------- */
+const stage = $('#stage'), wrap = $('#wrap');
+const fit = () => { stage.style.transform = `scale(${wrap.clientWidth / 1920})`; };
+new ResizeObserver(fit).observe(wrap); fit();
+
+/* ---------- 재생 ---------- */
+const cap = new URLSearchParams(location.search).has('capture');
+if (cap) document.body.classList.add('cap');
+let t = 0, playing = false, last = 0, speed = 1, lastScene = -1, voiceOn = false;
+const playBtn = $('#play'), seek = $('#seek'), timeEl = $('#time');
+const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+const synth = window.speechSynthesis;
+const koVoice = () => (synth && synth.getVoices().find(v => /^ko/i.test(v.lang))) || null;
+function speak(i) {
+  if (!synth || !voiceOn) return;
+  synth.cancel();
+  const u = new SpeechSynthesisUtterance(SC[i].cap);
+  u.lang = 'ko-KR'; const v = koVoice(); if (v) u.voice = v; u.rate = 1.08 * speed;
+  synth.speak(u);
+}
+function update() {
+  const sc = render(t);
+  seek.value = t; timeEl.textContent = `${fmt(t)} / ${fmt(T)}`;
+  if (sc !== lastScene) { lastScene = sc; if (playing) speak(sc); }
+  document.querySelectorAll('#jumps button').forEach((b, i) => b.setAttribute('aria-pressed', i === sc));
+}
+function loop(now) {
+  if (!playing) return;
+  t += (now - last) / 1000 * speed; last = now;
+  if (t >= T) { t = T; setPlay(false); }
+  update();
+  if (playing) requestAnimationFrame(loop);
+}
+function setPlay(on) {
+  playing = on; playBtn.textContent = on ? '일시정지' : '재생'; playBtn.setAttribute('aria-pressed', on);
+  if (on) { if (t >= T) t = 0; last = performance.now(); lastScene = -1; requestAnimationFrame(loop); }
+  else if (synth) synth.cancel();
+}
+if (!cap) {
+  playBtn.onclick = () => setPlay(!playing);
+  $('#restart').onclick = () => { t = 0; lastScene = -1; update(); setPlay(true); };
+  seek.oninput = () => { t = +seek.value; lastScene = -1; update(); };
+  $('#speed').onchange = e => { speed = +e.target.value; };
+  $('#voice').onclick = e => { voiceOn = !voiceOn; e.target.setAttribute('aria-pressed', voiceOn); if (!voiceOn && synth) synth.cancel(); else if (playing) speak(lastScene); };
+  if (!synth) $('#voice').hidden = true;
+  const jumps = $('#jumps');
+  SC.forEach((s, i) => { const b = document.createElement('button'); b.textContent = `${i + 1} ${s.name}`; b.onclick = () => { t = s.a; lastScene = -1; update(); if (playing) speak(i); }; jumps.appendChild(b); });
+  document.addEventListener('keydown', e => {
+    if (e.target.tagName === 'SELECT' || e.target.tagName === 'INPUT') return;
+    if (e.code === 'Space') { e.preventDefault(); setPlay(!playing); }
+    if (e.key === 'ArrowRight') { t = Math.min(T, t + 5); lastScene = -1; update(); }
+    if (e.key === 'ArrowLeft') { t = Math.max(0, t - 5); lastScene = -1; update(); }
+  });
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { t = 0; }
+}
+document.fonts.ready.then(update);
+update();
+})();
+</script>
+</body>
+</html>

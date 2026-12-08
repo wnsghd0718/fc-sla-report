@@ -458,3 +458,6 @@ table.resp td{font-size:14.5px}
   .sec{padding:28px 0;break-inside:avoid-page}
   .hero,.sec.dark,.reader,.load-panel,.leaf-card{background:#fff!important;color:#000!important}
 }
+
+.motion-box{margin-top:28px;border-radius:12px;overflow:hidden;background:#0a1322;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.motion-box video{display:block;width:100%;height:auto;aspect-ratio:16/9}
