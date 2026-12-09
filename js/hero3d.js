@@ -82,9 +82,9 @@ if (renderer) {
   let yaw = base.yaw, yawT = base.yaw, pitch = base.pitch, pitchT = base.pitch;
   let W = 1, H = 1, mobile = false;
   const place = () => {
-    const r = base.r * (mobile ? 1.18 : 1);
+    const r = base.r * (mobile ? 1.3 : 1);
     cam.position.set(target.x + r * Math.cos(pitch) * Math.sin(yaw), target.y + r * Math.sin(pitch), target.z + r * Math.cos(pitch) * Math.cos(yaw));
-    cam.lookAt(mobile ? new THREE.Vector3(12, -17, -6) : target);
+    cam.lookAt(mobile ? new THREE.Vector3(24, -15, -6) : target);
   };
   const resize = () => {
     W = host.clientWidth; H = host.clientHeight; mobile = W / H < 0.9;

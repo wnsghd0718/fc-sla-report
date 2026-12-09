@@ -532,7 +532,7 @@
 <section class="sec" id="method">
   <div class="wrap">
     <header class="sec-head">
-      <span class="chap">2~3, 5.4</span>
+      <span class="chap">2~3, 4.9, 5.4</span>
       <h2>어떤 데이터로, 어떻게, 어디까지</h2>
     </header>
     <div class="method-grid">
@@ -563,6 +563,7 @@
           <li><b>교차 히트맵</b><span>기간유형 × 날씨, 부하율 × 기간유형 (그림 10~11)</span></li>
           <li><b>의사결정나무</b><span>깊이 3, 끝 마디 최소 30일, 클래스 균형 (그림 12)</span></li>
           <li><b>조건 정리</b><span>끝 마디별 실제 미달률을 다시 세어 상위 5개 도출</span></li>
+          <li><b>결과 검증</b><span>5겹 교차검증, 2025년 학습 → 2026년 평가, 카이제곱 검정 (아래 표)</span></li>
         </ol>
         <p class="small">백로그, UPH, 잔업, 인건비는 SLA와 같은 날 함께 결정되는 결과 변수라 원인 규칙을 찾는 나무에서 뺐습니다.</p>
       </div>
@@ -582,6 +583,31 @@
           <li>시프트 최적화: 부하율 1.2 이하와 인건비를 함께 고려</li>
         </ul>
       </div>
+    </div>
+    <div class="verify">
+      <h3>규칙이 우연이 아닌지 검증했습니다</h3>
+      <p class="small">같은 설정의 의사결정나무를 5번 나눠 학습·평가하고(5겹 교차검증), 2025년 데이터로만 학습해 2026년 상반기에 적용해 봤습니다. 미달일이 17.6%뿐이라 모두 "정상"이라 찍어도 정확도가 0.855가 나오므로, 균형 정확도와 재현율을 함께 봤습니다.</p>
+      <div class="verify-grid">
+        <table class="data compact">
+          <thead><tr><th>지표</th><th>5겹 교차검증</th><th>2026년 평가</th></tr></thead>
+          <tbody>
+            <tr><td>정확도</td><td>0.870 ± 0.005</td><td>0.875</td></tr>
+            <tr><td>균형 정확도</td><td>0.753 ± 0.015</td><td>0.756</td></tr>
+            <tr><td>미달 재현율</td><td>0.573 ± 0.040</td><td>0.588</td></tr>
+            <tr><td>ROC AUC</td><td>0.761 ± 0.027</td><td>0.769</td></tr>
+          </tbody>
+        </table>
+        <table class="data compact">
+          <thead><tr><th>검정</th><th>99% 미달 비율</th><th>결과</th></tr></thead>
+          <tbody>
+            <tr><td>부하율 1.2 초과 / 이하</td><td>73.6% / 9.3%</td><td>p &lt; 0.001, 오즈비 27.2</td></tr>
+            <tr><td>결근율 10.7% 초과 / 이하</td><td>63.3% / 16.2%</td><td>p &lt; 0.001</td></tr>
+            <tr><td>센터 간 (부하율 1.2 초과일)</td><td>63.4~79.1%</td><td>p = 0.18, 차이 없음</td></tr>
+            <tr><td>센터 간 (부하율 1.2 이하일)</td><td>4.0~15.2%</td><td>p &lt; 0.001, 차이 있음</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small">과부하일의 붕괴는 센터와 관계없이 일어났습니다. 그래서 부하율 상한은 모든 센터에 같이 적용하고, 평상시 미달은 센터별로 따로 봐야 합니다.</p>
     </div>
   </div>
 </section>
@@ -680,6 +706,7 @@
             <li><b>고도화</b>기말 대체 과제라 다른 사람보다 훨씬 잘해야 돼. 보완할 부분을 전부 말해 보고, 전부 다 고도화되게 해줘.</li>
             <li><b>첫인상 개선</b>그냥 다 밋밋해. 만점 못 받을 거 같아. (시안 3개 중 3D와 영화식 스크롤을 섞는 안 선택)</li>
             <li><b>지난 작업</b>메인은 이번 기말과제로 두고, 마지막에 지금까지 한 작업을 볼 수 있게 해줘.</li>
+            <li><b>최종 점검</b>너가 보기에 보완해야 될 점이 뭐야? 전부 해줘. (결과 검증·참고 자료 추가, 3D 첫 화면 가독성 개선)</li>
           </ol>
           <h4>AI 결과물</h4>
           <ul>
@@ -722,6 +749,7 @@
       <li><time>12.05</time><b>주제 웹사이트</b><span>띠 그림, 의사결정나무, 필요 인원 계산기, GitHub Pages 공개</span></li>
       <li><time>12.07</time><b>e-book과 발표 준비</b><span>책장 넘기기 리더, 배경음악, 발표 자료</span></li>
       <li><time>12.08</time><b>기말 보고서와 모션</b><span>AI 활용 6장, Gemini 이미지, 66초 해설 영상, 목차·요약을 갖춘 최종 보고서</span></li>
+      <li><time>12.09</time><b>결과 검증과 마무리</b><span>교차검증·시간 분할·카이제곱 검정, 참고 자료를 더한 28쪽 보고서, 지난 작업 바로 보기</span></li>
     </ol>
   </div>
 </section>
@@ -731,7 +759,7 @@
   <div class="wrap">
     <header class="sec-head">
       <span class="chap">보고서 원문</span>
-      <h2>26쪽 보고서와 그림 12장</h2>
+      <h2>28쪽 보고서와 그림 12장</h2>
       <p class="sec-lede">표지는 생성형 AI(Claude)가 코드로 그린 그림입니다. 아래에서 바로 넘겨 보거나, 책장을 넘기듯 읽는 전자책으로 열 수 있습니다.</p>
     </header>
     <div class="reader">
@@ -747,19 +775,19 @@
         </button>
       </div>
       <div class="reader-bar">
-        <span class="pg-count"><b id="pgNum">1</b> / 26</span>
+        <span class="pg-count"><b id="pgNum">1</b> / 28</span>
         <div class="thumbs" id="thumbs"></div>
       </div>
       <div class="downloads">
         <a class="btn primary" href="ebook/">전자책으로 읽기</a>
-        <a class="btn" href="assets/fc-sla-report.pdf" download>PDF 내려받기 (26쪽)</a>
+        <a class="btn" href="assets/fc-sla-report.pdf" download>PDF 내려받기 (28쪽)</a>
         <a class="btn" href="assets/fc-sla-report.pdf" target="_blank" rel="noopener">새 창에서 PDF 열기</a>
       </div>
     </div>
 
     <h3 class="gal-title">자료 내려받기</h3>
     <ul class="files">
-      <li><a href="assets/fc-sla-report.pdf" download><b>보고서 PDF</b><span>26쪽 · 제출본</span></a></li>
+      <li><a href="assets/fc-sla-report.pdf" download><b>보고서 PDF</b><span>28쪽 · 제출본</span></a></li>
       <li><a href="assets/files/20212954_SLA_report.docx" download><b>보고서 Word</b><span>.docx · 편집 가능</span></a></li>
       <li><a href="assets/files/20212954_SLA_analysis.ipynb" download><b>분석 노트북</b><span>.ipynb · Colab 실행 결과 포함</span></a></li>
       <li><a href="assets/files/20212954_figures.zip" download><b>그림 12장</b><span>.zip · PNG 원본</span></a></li>
@@ -778,18 +806,22 @@
     <header class="sec-head">
       <span class="chap">이번 학기의 다른 작업</span>
       <h2>2026년 2학기, AI로 만든 것들</h2>
-      <p class="sec-lede">이 보고서 말고도 AI 스마트워크 수업에서 리서치 보고서, 모션 영상, 전자책을 만들었습니다. 누르면 새 창에서 열립니다.</p>
+      <p class="sec-lede">이 보고서 말고도 AI 스마트워크 수업에서 리서치 보고서, 모션 영상, 전자책을 만들었습니다. 누르면 이 화면에서 바로 열립니다.</p>
     </header>
     <ul class="works">
-      <li><a href="works/docs/semi-report.pdf" target="_blank" rel="noopener"><img src="works/img/semi-cover.jpg" alt="" loading="lazy"><span class="wk-k">중간고사 리서치 보고서 · PDF</span><b>이번엔 다를까? 반도체 사이클 분석</b></a></li>
-      <li><a href="works/media/hbm-motion.html" target="_blank" rel="noopener"><img src="works/img/hbm-motion.jpg" alt="" loading="lazy"><span class="wk-k">30초 모션 · HTML</span><b>AI 붐, 왜 메모리일까?</b></a></li>
-      <li><a href="works/ebook-hbm/" target="_blank" rel="noopener"><img src="works/img/ebook-thumb.jpg" alt="" loading="lazy"><span class="wk-k">전자책 · 20쪽</span><b>HBM 투자 취급설명서</b></a></li>
-      <li><a href="works/media/biz-promo.mp4" target="_blank" rel="noopener"><img src="works/img/biz-promo.jpg" alt="" loading="lazy"><span class="wk-k">홍보 영상 · MP4</span><b>한림대 경영학과 홍보 영상</b></a></li>
-      <li><a href="works/media/nano.mp4" target="_blank" rel="noopener"><img src="works/img/nano.jpg" alt="" loading="lazy"><span class="wk-k">정밀나노의학 발표 모션 · MP4</span><b>PLGA 코어에 EGCG를 가두다</b></a></li>
+      <li><a href="works/docs/semi-report.pdf" target="_blank" rel="noopener" data-view="frame"><img src="works/img/semi-cover.jpg" alt="" loading="lazy"><span class="wk-k">중간고사 리서치 보고서 · PDF</span><b>이번엔 다를까? 반도체 사이클 분석</b></a></li>
+      <li><a href="works/media/hbm-motion.mp4" target="_blank" rel="noopener" data-view="video"><img src="works/img/hbm-motion.jpg" alt="" loading="lazy"><span class="wk-k">30초 모션 · MP4</span><b>AI 붐, 왜 메모리일까?</b></a></li>
+      <li><a href="works/ebook-hbm/" target="_blank" rel="noopener" data-view="frame"><img src="works/img/ebook-thumb.jpg" alt="" loading="lazy"><span class="wk-k">전자책 · 20쪽</span><b>HBM 투자 취급설명서</b></a></li>
+      <li><a href="works/media/biz-promo.mp4" target="_blank" rel="noopener" data-view="video"><img src="works/img/biz-promo.jpg" alt="" loading="lazy"><span class="wk-k">홍보 영상 · MP4</span><b>한림대 경영학과 홍보 영상</b></a></li>
+      <li><a href="works/media/nano.mp4" target="_blank" rel="noopener" data-view="video"><img src="works/img/nano.jpg" alt="" loading="lazy"><span class="wk-k">정밀나노의학 발표 모션 · MP4</span><b>PLGA 코어에 EGCG를 가두다</b></a></li>
       <li><a href="https://wnsghd0718.github.io/public_html/" target="_blank" rel="noopener"><img src="works/img/portfolio-og.jpg" alt="" loading="lazy"><span class="wk-k">포트폴리오 웹사이트</span><b>박준홍 포트폴리오</b></a></li>
     </ul>
   </div>
 </section>
+<dialog class="wk-dlg" id="wkDlg" aria-labelledby="wkTitle">
+  <div class="wk-bar"><b id="wkTitle"></b><a id="wkNew" href="#" target="_blank" rel="noopener">새 창으로 열기</a><button type="button" id="wkClose" aria-label="닫기">닫기</button></div>
+  <div class="wk-body" id="wkBody"></div>
+</dialog>
 </main>
 
 <footer class="foot">

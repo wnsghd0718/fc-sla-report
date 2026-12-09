@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const $ = s => document.querySelector(s);
-  const TOTAL_PDF = 26;
+  const TOTAL_PDF = 28;
   const RATIO = 911 / 1288; // 쪽 가로:세로
   const TOC = [
     ['표지', '', 1], ['한눈에 보는 결론', '', 2], ['목차', '', 3], ['요약', '', 4], ['분석 개요', '1', 5], ['데이터 설명', '2', 6],
@@ -35,7 +35,7 @@
       </div>
       <div class="meta">한림대학교 경영학과 20212954<br>AI 스마트워크 쿠팡 PBL 문제 1<br>PBL 문제집 제공 가상 데이터 기반이며 실제 쿠팡 실적이 아닙니다.<br>표지: 생성형 AI(Claude) 제작</div>
     </div>`, 'hard'));
-  const PAGES = TOTAL_PDF + 1; // 표지~26쪽 + 뒤표지
+  const PAGES = TOTAL_PDF + 1; // 표지~28쪽 + 뒤표지
 
   /* ---------- size ---------- */
   const stage = $('#stage'), shell = $('#shell');

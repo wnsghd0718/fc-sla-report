@@ -529,7 +529,7 @@
   if (mv) mv.addEventListener('play', () => { const bb = $('#bgmBtn'); if (bb && bb.classList.contains('is-on')) bb.click(); });
 
   /* ---------- report reader ---------- */
-  const PAGES = Array.from({ length: 26 }, (_, i) => `assets/pages/p-${String(i + 1).padStart(2, '0')}.jpg`);
+  const PAGES = Array.from({ length: 28 }, (_, i) => `assets/pages/p-${String(i + 1).padStart(2, '0')}.jpg`);
   let pg = 0;
   const pgImg = $('#pgImg'), thumbs = $('#thumbs');
   thumbs.innerHTML = PAGES.map((p, i) => `<button aria-label="${i + 1}쪽" ${i === 0 ? 'aria-current="true"' : ''}><img src="${p}" alt="" loading="lazy"></button>`).join('');
@@ -606,5 +606,38 @@
       if (e.key === 'ArrowLeft') go(pg - 1);
       if (e.key === 'ArrowRight') go(pg + 1);
     }
+  });
+})();
+
+/* 지난 작업: 사이트 안에서 바로 보기 */
+(() => {
+  const dlg = document.getElementById('wkDlg');
+  if (!dlg || typeof dlg.showModal !== 'function') return;
+  const body = document.getElementById('wkBody'), title = document.getElementById('wkTitle'), nw = document.getElementById('wkNew');
+  const close = () => dlg.close();
+  document.getElementById('wkClose').addEventListener('click', close);
+  dlg.addEventListener('click', e => { if (e.target === dlg) close(); });
+  dlg.addEventListener('close', () => { body.innerHTML = ''; document.body.style.overflow = ''; });
+  document.querySelectorAll('.works a[data-view]').forEach(a => {
+    a.addEventListener('click', e => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      const href = a.getAttribute('href'), name = a.querySelector('b').textContent;
+      title.textContent = name; nw.href = href;
+      const bgm = document.getElementById('bgmBtn');
+      if (bgm && bgm.getAttribute('aria-pressed') === 'true') bgm.click();
+      if (a.dataset.view === 'video') {
+        const v = document.createElement('video');
+        v.src = href; v.controls = true; v.autoplay = true; v.playsInline = true;
+        body.appendChild(v);
+      } else {
+        const f = document.createElement('iframe');
+        f.src = href; f.title = name; f.loading = 'eager'; f.allow = 'fullscreen; autoplay';
+        body.appendChild(f);
+      }
+      body.dataset.kind = a.dataset.view;
+      document.body.style.overflow = 'hidden';
+      dlg.showModal();
+    });
   });
 })();
