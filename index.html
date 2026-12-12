@@ -32,6 +32,7 @@
   </a>
   <nav class="toc" aria-label="목차">
     <a href="#summary">요약</a>
+    <a href="#brief">한 장 요약</a>
     <a href="#period">기간유형</a>
     <a href="#load">부하율</a>
     <a href="#factors">날씨·요일·센터</a>
@@ -129,6 +130,40 @@
         <div class="lv ok"><b>정상</b><span>SLA ≥ 99%</span><small>목표 달성</small></div>
       </div>
     </div>
+  </div>
+</section>
+
+<!-- BRIEF -->
+<section class="sec brief-sec" id="brief">
+  <div class="wrap">
+    <article class="brief">
+      <header class="brief-head">
+        <p class="brief-to">FC 운영 책임자께 드리는 한 장 요약</p>
+        <h2>부하율 1.2를 넘는 날만 막아도, SLA 미달일을 40% 넘게 줄일 수 있습니다</h2>
+        <p class="brief-lede">546일 동안 SLA 99%를 못 지킨 날은 480일이었고, 그중 259일(54%)이 부하율 1.2를 넘긴 352일에 몰려 있었습니다. 이 날들에 하루 평균 21명을 더 투입하면, 18개월 전체 투입 인력의 1.5%만 늘려 미달일을 약 209일(43%) 줄일 수 있다고 추정합니다.</p>
+      </header>
+      <ol class="brief-rules">
+        <li>
+          <h3>계획 인원은 부하율 1.2를 넘지 않게</h3>
+          <p class="f">필요 인원 = 예측 물량 ÷ (1.2 × 38 × 8)</p>
+          <p>1.2 초과일의 99% 미달은 73.6%, 이하는 9.3%. 프로모션 평균 물량 79,596건이면 최소 219명입니다.</p>
+        </li>
+        <li>
+          <h3>결근 예보일에는 미리 더 부르고, 10.7%에서 경보</h3>
+          <p class="f">계획 인원 = 필요 인원 ÷ (1 − 예상 결근율)</p>
+          <p>폭염·한파·눈과 월요일은 결근율이 2~3%p 높습니다. 당일 결근율이 10.7%를 넘으면 미달이 63%로 뛰므로 예비 인력과 잔업을 바로 씁니다.</p>
+        </li>
+        <li>
+          <h3>과부하가 예상되는 날은 숙련 인력부터</h3>
+          <p class="f">부하율 1.29 초과 + 평균 근속 14개월 이하 → 미달 97.6%</p>
+          <p>같은 부하에서도 근속이 짧으면 미달이 21~28%p 높습니다. 근속 14개월 이상 인력을 출고 병목 공정에 먼저 배치합니다.</p>
+        </li>
+      </ol>
+      <footer class="brief-foot">
+        <p>근거: 5개 FC × 546일 = 2,730일(PBL 제공 가상 데이터). 209일은 1.2 초과일의 미달 비율이 1.1~1.2 구간(14.1%) 수준으로 내려간다고 가정한 추정치입니다.</p>
+        <a class="btn primary" href="assets/brief.pdf" download>한 장 요약 PDF</a>
+      </footer>
+    </article>
   </div>
 </section>
 
@@ -248,9 +283,11 @@
       <div class="cmp bad"><span class="cmp-k">부하율 1.2 초과</span><span class="cmp-v num">90.53%</span><span class="cmp-s">352일 평균 SLA, 99% 미달 73.6%</span></div>
     </div>
     <p class="callout">의사결정나무가 스스로 고른 첫 번째 분기도 <b>부하율 &gt; 1.203</b>이었습니다. 두 방법이 같은 자리를 가리켜, 1.2를 1차 운영 통제선으로 볼 수 있습니다.</p>
-    <div class="fig-pair single">
-      <button class="fig" data-fig="6"><img src="assets/fig/fig06.png" alt="그림 6. 부하율과 SLA 산점도" loading="lazy"><span>그림 6. 부하율 vs SLA 산점도 (2,730일)</span></button>
-    </div>
+    <figure class="chart-card" id="scatterChart">
+      <figcaption><b>2,730일을 부하율 순서로 찍으면</b><span>점 하나가 센터 하나의 하루입니다. 1.2를 지나면서 점이 아래로 쏟아집니다.</span></figcaption>
+      <canvas role="img" aria-label="부하율과 SLA 산점도 2,730일. 부하율 1.2를 넘으면 SLA가 99% 아래로 크게 떨어진다"></canvas>
+      <p class="chart-legend"><i style="--c:#4a7cc0"></i>SLA 99% 이상 <i style="--c:#e8964a"></i>95~99% <i style="--c:#d9483b"></i>95% 미만 <button class="fig-link" data-fig="6" type="button">원본 그림 6 보기</button></p>
+    </figure>
   </div>
 </section>
 
@@ -350,6 +387,9 @@
               </tbody>
             </table>
           </div>
+          <figure class="chart-card" id="trendChart">
+            <figcaption><b>센터 5곳의 월평균 SLA</b><span>다섯 선이 같은 달에 함께 꺾입니다. 프로모션·명절이 있는 달입니다. 이름에 마우스를 올리면 그 센터만 보입니다.</span></figcaption>
+          </figure>
           <ul class="notes">
             <li>평상시 SLA의 센터 간 편차는 0.15%p뿐이고, 중첩 기간에는 5곳 모두 80.00%로 같습니다.</li>
             <li>예외로 프로모션 때 FC_이천(89.61%), 명절 때 FC_광주(93.10%)가 1~2%p 낮아 따로 점검할 만합니다.</li>
@@ -366,6 +406,9 @@
       <div class="panel-grid">
         <div>
           <h3>이벤트 자체보다, 이벤트가 만든 부하율 초과가 문제입니다</h3>
+          <figure class="chart-card" id="heatChart">
+            <figcaption><b>기간유형 × 날씨, SLA 99% 미달 비율</b><span>진할수록 미달이 잦습니다. 점선 칸은 30일 미만이라 해석에 주의가 필요합니다.</span></figcaption>
+          </figure>
           <ul class="notes">
             <li>표본 30일 이상 조합 가운데 <b>프로모션 × 폭염</b>의 99% 미달 비율이 83%로 가장 높습니다.</li>
             <li>평상시라도 부하율이 1.2를 넘으면 99% 미달 비율이 50~96%로 오르고, 프로모션 기간에 1.2를 넘으면 89~100%에 이릅니다.</li>
@@ -465,6 +508,38 @@
         <p class="act-rule">월요일과 프로모션·명절 주간에 맞춰 주초 시프트 비중을 늘리고 유연 인력 풀을 미리 확보합니다.</p>
         <p class="act-why">월요일 물량 1.28배, 요일 중 SLA 최저.</p>
       </article>
+    </div>
+
+    <div class="risk" id="risk">
+      <div class="calc-head">
+        <h3>SLA 미달 확률 계산기</h3>
+        <p>내일 계획을 넣으면, 2,730일의 기록으로 SLA 99%를 못 지킬 확률을 계산합니다.</p>
+      </div>
+      <div class="rk-presets" role="group" aria-label="예시 상황">
+        <button type="button" data-k="base" aria-pressed="false">평상시</button>
+        <button type="button" data-k="promo" aria-pressed="false">프로모션</button>
+        <button type="button" data-k="heat" aria-pressed="false">프로모션 + 폭염</button>
+        <button type="button" data-k="peak" aria-pressed="false">프로모션 + 명절</button>
+      </div>
+      <div class="rk-grid">
+        <div class="rk-in">
+          <label for="rkLoad">계획 부하율 <b id="rkLoadV">1.10</b><small>예측 물량 ÷ (계획 인원 × 38 × 8)</small></label>
+          <input type="range" id="rkLoad" min="0.85" max="1.60" step="0.01" value="1.10">
+          <label for="rkAbs">예상 결근율 <b id="rkAbsV">6.4%</b><small>평상시 6.4%, 폭염 9.4%, 월요일 8.5%</small></label>
+          <input type="range" id="rkAbs" min="2" max="15" step="0.1" value="6.4">
+          <label for="rkTen">출근 인력 평균 근속 <b id="rkTenV">13개월</b><small>데이터 평균 13.4개월</small></label>
+          <input type="range" id="rkTen" min="4" max="24" step="1" value="13">
+        </div>
+        <div class="rk-out" aria-live="polite">
+          <div class="rk-top"><span>SLA 99% 미달 확률</span><em id="rkLv">안정</em></div>
+          <b class="rk-p num" id="rkP">–</b>
+          <div class="rk-track"><i id="rkBar"></i><span class="rk-mark" style="left:20%"></span><span class="rk-mark" style="left:50%"></span></div>
+          <p class="rk-L">결근을 반영한 실제 부하율 <b class="num" id="rkL">–</b></p>
+          <p class="rk-need" id="rkNeed"></p>
+          <p class="rk-note" id="rkNote"></p>
+        </div>
+      </div>
+      <p class="calc-foot">계산식: 2,730일 로지스틱 회귀(부하율, 1.2 초과분, 평균 근속). 실제 부하율 = 계획 부하율 ÷ (1 − 결근율). 5겹 교차검증 AUC 0.786, 2025년으로 학습해 2026년에 적용한 AUC 0.773. 구간별 실제 미달 비율과의 차이는 1.6%p 이내입니다(보고서 4.9). 가상 데이터로 만든 식이라 실제 운영에 쓰려면 다시 학습해야 합니다.</p>
     </div>
 
     <div class="calc" id="calc">
@@ -633,6 +708,47 @@
       <li><b>수치 대조</b><span>Claude</span><small>보완본 ↔ result.md, 불일치 0건</small></li>
     </ol>
 
+    <div class="ai-flow" id="aiFlow">
+      <h3>프롬프트 → AI의 답 → 내가 고친 부분</h3>
+      <p class="small">단계를 누르면 그 단계에서 무엇을 묻고, AI가 무엇을 내놓았고, 무엇을 고쳤는지 한 줄로 보입니다. 원문 전체는 아래 프롬프트 칸에 있습니다.</p>
+      <div class="af-tabs" role="tablist" aria-label="AI 활용 단계"><button role="tab" id="af-t0" aria-controls="af-p0" aria-selected="true" tabindex="0"><span>1</span>보고서 초안<small>Claude</small></button><button role="tab" id="af-t1" aria-controls="af-p1" aria-selected="false" tabindex="-1"><span>2</span>교차 검토<small>Gemini</small></button><button role="tab" id="af-t2" aria-controls="af-p2" aria-selected="false" tabindex="-1"><span>3</span>수치 대조<small>Claude</small></button><button role="tab" id="af-t3" aria-controls="af-p3" aria-selected="false" tabindex="-1"><span>4</span>웹사이트·모션<small>Claude</small></button><button role="tab" id="af-t4" aria-controls="af-p4" aria-selected="false" tabindex="-1"><span>5</span>이미지<small>Gemini</small></button></div>
+      <div role="tabpanel" id="af-p0" aria-labelledby="af-t0" class="af-panel">
+        <div class="af-col af-me"><h4>내가 보낸 프롬프트</h4><blockquote>result.md와 분석 방향 문서를 바탕으로 SLA 붕괴 조건 분석 보고서 초안을 써 줘. 분석 개요, 데이터, 방법, 결과, 시사점 순서로.</blockquote></div>
+        <div class="af-arrow" aria-hidden="true"></div>
+        <div class="af-col af-ai"><h4>Claude의 답</h4><ul><li>요청한 5개 장 순서로 초안 작성, 맨 앞에 한 문단 요약</li><li>수치는 result.md 값만 사용, 가상 데이터임을 밝힘</li><li>단기 비중을 보조 요인으로 낮추고 센터 예외 2곳 추가</li></ul></div>
+        <div class="af-arrow" aria-hidden="true"></div>
+        <div class="af-col af-fix"><h4>내가 고친 부분</h4><ul><li><em class="tag mod">수정</em>문체를 "~함" 보고서체로 통일, 시사점 5개 → 3개, 제언 4개로 재구성</li><li><em class="tag del">제거</em>"비는 결근율과 SLA에 거의 영향이 없음" 문장</li><li><em class="tag add">추가</em>부하율에 결근 효과가 섞여 있다는 주석, 필요 인원·결근 버퍼 공식</li></ul></div>
+      </div>
+      <div role="tabpanel" id="af-p1" aria-labelledby="af-t1" class="af-panel" hidden>
+        <div class="af-col af-me"><h4>내가 보낸 프롬프트</h4><blockquote>이 초안의 수치가 result.md와 맞는지 검토하고, 해석이 약한 곳을 보완해 줘.</blockquote></div>
+        <div class="af-arrow" aria-hidden="true"></div>
+        <div class="af-col af-ai"><h4>Gemini의 답</h4><ul><li>맑음 대비 결근율 차이(3.0~3.2%p), 요일 간 SLA 차이(1.18%p) 계산</li><li>필요 인원 공식, 결근 버퍼 공식, 10.7% 경보 기준 제안</li></ul></div>
+        <div class="af-arrow" aria-hidden="true"></div>
+        <div class="af-col af-fix"><h4>내가 고친 부분</h4><ul><li><em class="tag mod">수정</em>"재대조 필요" → "대조 완료", "근속 연수" → "근속 기간", 눈 해석 문장</li><li><em class="tag del">제거</em>"소수점 자릿수 대조 필요" 문구</li><li><em class="tag add">추가</em>1차 분기 1.203 근거, 한파 위험, 센터 편차 0.15%p, 80.00% 하한값 가능성</li></ul></div>
+      </div>
+      <div role="tabpanel" id="af-p2" aria-labelledby="af-t2" class="af-panel" hidden>
+        <div class="af-col af-me"><h4>내가 보낸 프롬프트</h4><blockquote>보완본의 모든 숫자를 result.md 실행 결과와 대조해서 틀린 곳이나 빠진 곳을 찾아 줘.</blockquote></div>
+        <div class="af-arrow" aria-hidden="true"></div>
+        <div class="af-col af-ai"><h4>Claude의 답</h4><ul><li>모든 숫자 대조 결과 불일치 0건</li><li>요일 표 빠진 열, 폭염 분기, 눈·한파 해석 보완</li></ul></div>
+        <div class="af-arrow" aria-hidden="true"></div>
+        <div class="af-col af-fix"><h4>내가 고친 부분</h4><ul><li><em class="tag mod">수정</em>Word 제출을 위해 표 안의 수식을 일반 텍스트 식으로</li><li><em class="tag add">추가</em>보고서 6장 AI 활용 과정(주소, 프롬프트, 응답, 대응)</li></ul></div>
+      </div>
+      <div role="tabpanel" id="af-p3" aria-labelledby="af-t3" class="af-panel" hidden>
+        <div class="af-col af-me"><h4>내가 보낸 프롬프트</h4><blockquote>내가 쓴 쿠팡 보고서 주제로 웹사이트를 만들어 줘. 배경음악, e-book, 분석결과 모션도 들어가야 해.</blockquote></div>
+        <div class="af-arrow" aria-hidden="true"></div>
+        <div class="af-col af-ai"><h4>Claude의 답</h4><ul><li>한 페이지 사이트, 3D 첫 화면, 책장 넘기기 e-book</li><li>66초 6장면 해설 영상(HTML·MP4)</li><li>계산기, 시뮬레이터, 움직이는 그래프</li></ul></div>
+        <div class="af-arrow" aria-hidden="true"></div>
+        <div class="af-col af-fix"><h4>내가 고친 부분</h4><ul><li><em class="tag mod">수정</em>모바일 메뉴, 그래프 라벨 겹침, 잘리던 모션 장면, PDF 대체 글꼴</li><li><em class="tag del">제거</em>과장된 소개 문구, 인물 사진, 따로 떨어진 작업 아카이브 페이지</li><li><em class="tag add">추가</em>결과 검증 표, 지난 작업 칸, 배경음악 기본 꺼짐</li></ul></div>
+      </div>
+      <div role="tabpanel" id="af-p4" aria-labelledby="af-t4" class="af-panel" hidden>
+        <div class="af-col af-me"><h4>내가 보낸 프롬프트</h4><blockquote>대형 물류센터의 밤 장면. 상자는 몰려드는데 작업자는 몇 명뿐인 느낌으로. 사람 얼굴, 글자, 로고는 넣지 마.</blockquote></div>
+        <div class="af-arrow" aria-hidden="true"></div>
+        <div class="af-col af-ai"><h4>Gemini의 답</h4><ul><li>남색 조명과 주황 경고등의 물류센터 사진풍 이미지 1장</li></ul></div>
+        <div class="af-arrow" aria-hidden="true"></div>
+        <div class="af-col af-fix"><h4>내가 고친 부분</h4><ul><li><em class="tag mod">수정</em>보고서 6.5절과 사이트 장면 전환에 크기만 맞춰 넣음</li><li><em class="tag add">추가</em>글자·로고·얼굴이 없는지 확인, "생성 이미지" 표기</li></ul></div>
+      </div>
+    </div>
+
     <div class="prompts">
       <details class="pr">
         <summary><span class="pr-n">프롬프트 1</span><span class="pr-t">보고서 초안 작성</span><span class="pr-ai">Claude</span></summary>
@@ -707,6 +823,7 @@
             <li><b>첫인상 개선</b>그냥 다 밋밋해. 만점 못 받을 거 같아. (시안 3개 중 3D와 영화식 스크롤을 섞는 안 선택)</li>
             <li><b>지난 작업</b>메인은 이번 기말과제로 두고, 마지막에 지금까지 한 작업을 볼 수 있게 해줘.</li>
             <li><b>최종 점검</b>너가 보기에 보완해야 될 점이 뭐야? 전부 해줘. (결과 검증·참고 자료 추가, 3D 첫 화면 가독성 개선)</li>
+            <li><b>업그레이드</b>전부 다 해줘. (미달 확률 계산기, 움직이는 그래프, 경영진 한 장 요약, AI 작업 흐름, 마감 점검)</li>
           </ol>
           <h4>AI 결과물</h4>
           <ul>
@@ -727,7 +844,7 @@
       <details class="pr">
         <summary><span class="pr-n">프롬프트 5</span><span class="pr-t">보고서에 넣을 이미지 생성</span><span class="pr-ai">Gemini</span></summary>
         <div class="pr-body">
-          <figure class="gen-img"><img src="assets/gemini.jpg" alt="생성형 AI(Gemini)가 생성한 이미지: 상자가 몰려드는 밤의 물류센터" loading="lazy" width="1200" height="675"><figcaption>생성형 AI(Gemini)가 생성한 이미지. 실제 쿠팡 물류센터 사진이 아닙니다.</figcaption></figure>
+          <figure class="gen-img"><img src="assets/gemini.jpg" loading="lazy" alt="생성형 AI(Gemini)가 생성한 이미지: 상자가 몰려드는 밤의 물류센터" loading="lazy" width="1200" height="675"><figcaption>생성형 AI(Gemini)가 생성한 이미지. 실제 쿠팡 물류센터 사진이 아닙니다.</figcaption></figure>
           <h4>프롬프트 원문</h4>
           <blockquote>대형 물류센터 내부의 밤 장면을 그려줘. 컨베이어 벨트 위로 상자가 몰려들어 쌓이고 있고, 작업자는 몇 명뿐이라 일이 사람보다 많은 상황이 느껴지게. 남색 조명에 주황색 경고등 포인트, 사실적인 사진 스타일, 16:9 가로 비율. 사람 얼굴은 보이지 않게, 글자와 회사 로고는 넣지 마.</blockquote>
           <h4>대응</h4>
@@ -750,6 +867,7 @@
       <li><time>12.07</time><b>e-book과 발표 준비</b><span>책장 넘기기 리더, 배경음악, 발표 자료</span></li>
       <li><time>12.08</time><b>기말 보고서와 모션</b><span>AI 활용 6장, Gemini 이미지, 66초 해설 영상, 목차·요약을 갖춘 최종 보고서</span></li>
       <li><time>12.09</time><b>결과 검증과 마무리</b><span>교차검증·시간 분할·카이제곱 검정, 참고 자료를 더한 28쪽 보고서, 지난 작업 바로 보기</span></li>
+      <li><time>12.11</time><b>업그레이드</b><span>SLA 미달 확률 계산기, 스크롤하면 그려지는 그래프 3종, 경영진 한 장 요약, AI 작업 흐름</span></li>
     </ol>
   </div>
 </section>
@@ -759,7 +877,7 @@
   <div class="wrap">
     <header class="sec-head">
       <span class="chap">보고서 원문</span>
-      <h2>28쪽 보고서와 그림 12장</h2>
+      <h2>30쪽 보고서와 그림 12장</h2>
       <p class="sec-lede">표지는 생성형 AI(Claude)가 코드로 그린 그림입니다. 아래에서 바로 넘겨 보거나, 책장을 넘기듯 읽는 전자책으로 열 수 있습니다.</p>
     </header>
     <div class="reader">
@@ -775,19 +893,20 @@
         </button>
       </div>
       <div class="reader-bar">
-        <span class="pg-count"><b id="pgNum">1</b> / 28</span>
+        <span class="pg-count"><b id="pgNum">1</b> / 30</span>
         <div class="thumbs" id="thumbs"></div>
       </div>
       <div class="downloads">
         <a class="btn primary" href="ebook/">전자책으로 읽기</a>
-        <a class="btn" href="assets/fc-sla-report.pdf" download>PDF 내려받기 (28쪽)</a>
+        <a class="btn" href="assets/fc-sla-report.pdf" download>PDF 내려받기 (30쪽)</a>
         <a class="btn" href="assets/fc-sla-report.pdf" target="_blank" rel="noopener">새 창에서 PDF 열기</a>
       </div>
     </div>
 
     <h3 class="gal-title">자료 내려받기</h3>
     <ul class="files">
-      <li><a href="assets/fc-sla-report.pdf" download><b>보고서 PDF</b><span>28쪽 · 제출본</span></a></li>
+      <li><a href="assets/fc-sla-report.pdf" download><b>보고서 PDF</b><span>30쪽 · 제출본</span></a></li>
+      <li><a href="assets/brief.pdf" download><b>한 장 요약</b><span>.pdf · 경영진용 1쪽</span></a></li>
       <li><a href="assets/files/20212954_SLA_report.docx" download><b>보고서 Word</b><span>.docx · 편집 가능</span></a></li>
       <li><a href="assets/files/20212954_SLA_analysis.ipynb" download><b>분석 노트북</b><span>.ipynb · Colab 실행 결과 포함</span></a></li>
       <li><a href="assets/files/20212954_figures.zip" download><b>그림 12장</b><span>.zip · PNG 원본</span></a></li>
@@ -847,6 +966,7 @@
 
 <audio id="bgm" src="assets/audio/bgm.mp3" loop preload="none"></audio>
 <script src="js/main.js"></script>
+<script src="js/charts.js" defer></script>
 <script type="module" src="js/hero3d.js"></script>
 </body>
 </html>

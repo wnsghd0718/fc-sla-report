@@ -529,7 +529,7 @@
   if (mv) mv.addEventListener('play', () => { const bb = $('#bgmBtn'); if (bb && bb.classList.contains('is-on')) bb.click(); });
 
   /* ---------- report reader ---------- */
-  const PAGES = Array.from({ length: 28 }, (_, i) => `assets/pages/p-${String(i + 1).padStart(2, '0')}.jpg`);
+  const PAGES = Array.from({ length: 30 }, (_, i) => `assets/pages/p-${String(i + 1).padStart(2, '0')}.jpg`);
   let pg = 0;
   const pgImg = $('#pgImg'), thumbs = $('#thumbs');
   thumbs.innerHTML = PAGES.map((p, i) => `<button aria-label="${i + 1}쪽" ${i === 0 ? 'aria-current="true"' : ''}><img src="${p}" alt="" loading="lazy"></button>`).join('');
@@ -582,7 +582,7 @@
   };
   const closeFig = () => { lb.hidden = true; document.body.style.overflow = ''; lastFocus && lastFocus.focus(); };
   document.addEventListener('click', e => {
-    const f = e.target.closest('.fig[data-fig]');
+    const f = e.target.closest('.fig[data-fig], .fig-link[data-fig]');
     if (f) openFig(+f.dataset.fig);
   });
   $('#lbClose').addEventListener('click', closeFig);
