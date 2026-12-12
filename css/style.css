@@ -767,3 +767,4 @@ table.resp td{font-size:14.5px}
 html,body{overflow-x:clip}
 .cut{overflow:hidden}
 @media (max-width:360px){.cut-big{font-size:clamp(56px,22vw,88px)}.cut-title{font-size:26px}}
+.risk .calc-head p,.risk .calc-foot{color:#9fb0c8}
