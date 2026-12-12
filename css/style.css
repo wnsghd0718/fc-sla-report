@@ -777,7 +777,7 @@ dfn.term:hover,dfn.term:focus-visible{background:rgba(232,150,74,.16);outline:no
 .term-pop b{display:block;color:#ffb27a;font-size:13px;margin-bottom:2px}
 .term-pop span{display:block;word-break:keep-all}
 .steps .easy{display:block;margin-top:6px;font-size:13.5px;line-height:1.6;color:var(--ink);background:var(--paper2);border-radius:6px;padding:7px 10px}
-.steps .easy i{font-style:normal;font-weight:700;color:#b0661f;margin-right:6px}
+.steps .easy i{font-style:normal;font-weight:700;color:#935212;margin-right:6px}
 .glossary{margin-top:56px;padding-top:40px;border-top:1px solid var(--line)}
 .glossary h3{font-size:22px;margin-bottom:6px}
 .gl-list{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 24px;margin:18px 0 0}
