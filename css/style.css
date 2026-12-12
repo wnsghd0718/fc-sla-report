@@ -768,3 +768,23 @@ html,body{overflow-x:clip}
 .cut{overflow:hidden}
 @media (max-width:360px){.cut-big{font-size:clamp(56px,22vw,88px)}.cut-title{font-size:26px}}
 .risk .calc-head p,.risk .calc-foot{color:#9fb0c8}
+
+/* 용어 설명 */
+dfn.term{font-style:normal;text-decoration:underline dotted;text-decoration-color:#b0661f;text-decoration-thickness:1.5px;text-underline-offset:4px;cursor:help;border-radius:3px}
+dfn.term:hover,dfn.term:focus-visible{background:rgba(232,150,74,.16);outline:none}
+.dark dfn.term,.risk dfn.term{text-decoration-color:#ffb27a}
+.term-pop{position:fixed;z-index:1000;max-width:300px;background:#0f1b30;color:#e8edf5;border:1px solid rgba(255,178,122,.45);border-radius:8px;padding:10px 12px;font-size:14px;line-height:1.6;box-shadow:0 10px 30px -10px rgba(0,0,0,.5);pointer-events:none}
+.term-pop b{display:block;color:#ffb27a;font-size:13px;margin-bottom:2px}
+.term-pop span{display:block;word-break:keep-all}
+.steps .easy{display:block;margin-top:6px;font-size:13.5px;line-height:1.6;color:var(--ink);background:var(--paper2);border-radius:6px;padding:7px 10px}
+.steps .easy i{font-style:normal;font-weight:700;color:#b0661f;margin-right:6px}
+.glossary{margin-top:56px;padding-top:40px;border-top:1px solid var(--line)}
+.glossary h3{font-size:22px;margin-bottom:6px}
+.gl-list{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 24px;margin:18px 0 0}
+.gl-list div{padding:10px 0;border-bottom:1px solid var(--line)}
+.gl-list dt{font-weight:700;font-size:15px}
+.gl-list dd{margin:2px 0 0;font-size:14px;line-height:1.6;color:var(--muted)}
+@media (max-width:900px){.gl-list{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.gl-list{grid-template-columns:1fr}}
+@media print{.term-pop{display:none}}
+.steps .easy{grid-column:2}

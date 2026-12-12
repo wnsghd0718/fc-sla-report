@@ -38,7 +38,7 @@
     <a href="#factors">날씨·요일·센터</a>
     <a href="#tree">붕괴 규칙</a>
     <a href="#action">제언·시뮬레이터</a>
-    <a href="#method">방법·한계</a>
+    <a href="#method">방법·용어</a>
     <a href="#ai">AI 활용</a>
     <a href="#report">보고서 원문</a>
     <a href="#motion">모션</a>
@@ -633,12 +633,12 @@
       <div class="m-block">
         <h3>분석 순서</h3>
         <ol class="steps">
-          <li><b>요인별 집계</b><span>요일, 기간유형, 날씨, 부하율, 단기 비중별 지표와 미달률 (그림 1~7)</span></li>
-          <li><b>센터 비교</b><span>센터 × 기간유형 SLA, 월별 추이 (그림 8~9)</span></li>
-          <li><b>교차 히트맵</b><span>기간유형 × 날씨, 부하율 × 기간유형 (그림 10~11)</span></li>
-          <li><b>의사결정나무</b><span>깊이 3, 끝 마디 최소 30일, 클래스 균형 (그림 12)</span></li>
-          <li><b>조건 정리</b><span>끝 마디별 실제 미달률을 다시 세어 상위 5개 도출</span></li>
-          <li><b>결과 검증</b><span>5겹 교차검증, 2025년 학습 → 2026년 평가, 카이제곱 검정 (아래 표)</span></li>
+          <li><b>요인별 집계</b><span>요일, 기간유형, 날씨, 부하율, 단기 비중별 지표와 미달률 (그림 1~7)</span><small class="easy"><i>쉽게 말하면</i>요일·날씨·기간별로 날을 묶어, 어느 묶음에서 미달이 많은지 평균을 냈습니다.</small></li>
+          <li><b>센터 비교</b><span>센터 × 기간유형 SLA, 월별 추이 (그림 8~9)</span><small class="easy"><i>쉽게 말하면</i>문제가 특정 센터 탓인지, 모든 센터에 공통인지 보려고 센터끼리 나란히 놓았습니다.</small></li>
+          <li><b>교차 히트맵</b><span>기간유형 × 날씨, 부하율 × 기간유형 (그림 10~11)</span><small class="easy"><i>쉽게 말하면</i>두 조건이 겹칠 때(예: 프로모션 + 폭염) 더 나빠지는지 표에 색을 칠해 봤습니다.</small></li>
+          <li><b>의사결정나무</b><span>깊이 3, 끝 마디 최소 30일, 클래스 균형 (그림 12)</span><small class="easy"><i>쉽게 말하면</i>컴퓨터가 "부하율이 1.2보다 큰가?" 같은 질문을 스스로 골라 날을 나누게 했습니다. 사람이 미리 정하지 않아도 미달이 몰리는 조건이 나옵니다. 깊이 3은 질문을 세 번까지만 한다는 뜻이라 규칙이 짧고 읽기 쉽습니다.</small></li>
+          <li><b>조건 정리</b><span>끝 마디별 실제 미달률을 다시 세어 상위 5개 도출</span><small class="easy"><i>쉽게 말하면</i>나무가 만든 묶음마다 실제 미달 비율을 직접 다시 세어, 나무의 결과가 맞는지 확인했습니다.</small></li>
+          <li><b>결과 검증</b><span>5겹 교차검증, 2025년 학습 → 2026년 평가, 카이제곱 검정 (아래 표)</span><small class="easy"><i>쉽게 말하면</i>처음 보는 데이터에서도 규칙이 맞는지, 차이가 우연이 아닌지 시험했습니다.</small></li>
         </ol>
         <p class="small">백로그, UPH, 잔업, 인건비는 SLA와 같은 날 함께 결정되는 결과 변수라 원인 규칙을 찾는 나무에서 뺐습니다.</p>
       </div>
@@ -683,6 +683,12 @@
         </table>
       </div>
       <p class="small">과부하일의 붕괴는 센터와 관계없이 일어났습니다. 그래서 부하율 상한은 모든 센터에 같이 적용하고, 평상시 미달은 센터별로 따로 봐야 합니다.</p>
+    </div>
+
+    <div class="glossary" id="glossary">
+      <h3>용어 사전</h3>
+      <p class="small">본문에서 점선 밑줄이 그어진 말에 마우스를 올리거나 누르면 같은 설명이 뜹니다.</p>
+      <dl class="gl-list" id="glossaryList"></dl>
     </div>
   </div>
 </section>
@@ -967,6 +973,7 @@
 <audio id="bgm" src="assets/audio/bgm.mp3" loop preload="none"></audio>
 <script src="js/main.js"></script>
 <script src="js/charts.js" defer></script>
+<script src="js/terms.js" defer></script>
 <script type="module" src="js/hero3d.js"></script>
 </body>
 </html>
